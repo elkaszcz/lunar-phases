@@ -208,6 +208,12 @@
   .sw.arc { background: rgba(177, 140, 255, .35); border-radius: 3px; }
   .sw.zone { background: rgba(255, 207, 92, .2); border: 1px dashed var(--sun); border-radius: 3px; }
   .sw.shadow { background: rgba(192, 96, 58, .55); border-radius: 3px; }
+  .minis { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .mini { text-align: center; }
+  .mini svg { width: 110px; height: 110px; display: block; margin: 0 auto 6px; }
+  .mini b { display: block; font-size: .95rem; }
+  .mini span { display: block; font-variant-numeric: tabular-nums; margin-top: 2px; font-size: .9rem; }
+  .mini small { display: block; color: var(--muted); font-size: .76rem; margin-top: 2px; }
 
   @media (max-width: 920px) {
     .stage { grid-template-columns: 1fr; }
@@ -1029,6 +1035,65 @@
             <span><i class="sw node"></i><span data-i18n="legNode">Nodes: where the Moon crosses Earth's orbital plane</span></span>
           </div>
         </div>
+        <div class="minis">
+        <div class="mini">
+          <svg id="eoMini" viewBox="0 0 140 140" role="img" aria-label="The Sun as seen from Earth, with the Moon nearby" data-i18n-aria="ariaEoMini">
+            <defs>
+              <clipPath id="eoMiniClip"><circle cx="70" cy="70" r="68"/></clipPath>
+              <clipPath id="eoMiniSunClip"><circle cx="70" cy="70" r="16"/></clipPath>
+              <radialGradient id="eoMiniCorona" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0.42" stop-color="#ffffff" stop-opacity=".95"/>
+                <stop offset="0.5" stop-color="#e6eeff" stop-opacity=".6"/>
+                <stop offset="0.68" stop-color="#b9c8ff" stop-opacity=".2"/>
+                <stop offset="1" stop-color="#b9c8ff" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <g clip-path="url(#eoMiniClip)">
+              <rect id="eoMiniSky" width="140" height="140" fill="#2b6cb0"/>
+              <circle id="eoMiniCor" cx="70" cy="70" r="38" fill="url(#eoMiniCorona)" opacity="0"/>
+              <circle cx="70" cy="70" r="16" fill="#fff4cf"/>
+              <circle id="eoMiniMoonF" r="12" fill="#0b0f1a" opacity=".3"/>
+              <g clip-path="url(#eoMiniSunClip)"><circle id="eoMiniMoon" r="12" fill="#0b0f1a"/></g>
+            </g>
+            <circle cx="70" cy="70" r="68" fill="none" stroke="#3a4260" stroke-width="1.5"/>
+          </svg>
+          <b id="eoMiniTitle">Seen from Earth: the Sun</b>
+          <span id="eoMiniInfo"></span>
+          <small data-i18n="eoMiniNote">From the best place on Earth · east is left</small>
+        </div>
+        <div class="mini">
+          <svg id="eoMiniL" viewBox="0 0 140 140" role="img" aria-label="The Moon as seen from Earth, with Earth's shadow" data-i18n-aria="ariaEoMiniL">
+            <defs>
+              <clipPath id="eoMiniLClip"><circle cx="70" cy="70" r="68"/></clipPath>
+              <clipPath id="eoMiniLMoonClip"><circle id="eoMiniLClipC" r="12"/></clipPath>
+              <radialGradient id="eoMiniPenGrad" gradientUnits="userSpaceOnUse" cx="70" cy="70" r="58">
+                <stop id="eoMiniPenStop" offset="0.56" stop-color="#000" stop-opacity=".62"/>
+                <stop offset="1" stop-color="#000" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="eoMiniUmbGrad" gradientUnits="userSpaceOnUse" cx="70" cy="70" r="32">
+                <stop offset="0" stop-color="#2b0d06" stop-opacity=".96"/>
+                <stop offset="0.75" stop-color="#6e2611" stop-opacity=".92"/>
+                <stop offset="1" stop-color="#a0472a" stop-opacity=".85"/>
+              </radialGradient>
+            </defs>
+            <g clip-path="url(#eoMiniLClip)">
+              <rect width="140" height="140" fill="#070a14"/>
+              <g id="eoMiniLStars"></g>
+              <circle id="eoMiniLPenOut" cx="70" cy="70" fill="none" stroke="#8892b0" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>
+              <circle id="eoMiniLUmbOut" cx="70" cy="70" fill="none" stroke="#c0603a" stroke-width="1.2" stroke-dasharray="3 4" opacity=".8"/>
+              <circle id="eoMiniLMoon" r="12" fill="#f1ecd9"/>
+              <g clip-path="url(#eoMiniLMoonClip)">
+                <circle id="eoMiniLPen" cx="70" cy="70" fill="url(#eoMiniPenGrad)"/>
+                <circle id="eoMiniLUmb" cx="70" cy="70" fill="url(#eoMiniUmbGrad)"/>
+              </g>
+            </g>
+            <circle cx="70" cy="70" r="68" fill="none" stroke="#3a4260" stroke-width="1.5"/>
+          </svg>
+          <b id="eoMiniLTitle">Seen from Earth: the Moon</b>
+          <span id="eoMiniLInfo"></span>
+          <small data-i18n="eoMiniLNote">The same from all of Earth's night side</small>
+        </div>
+        </div>
         <div class="stats">
           <div class="stat"><small data-i18n="stDate">Date</small><b id="eoDoy">—</b></div>
           <div class="stat"><small data-i18n="stPhase">Moon phase</small><b id="eoPhase">—</b></div>
@@ -1265,6 +1330,10 @@
     stPhase: 'Faza Księżyca', stHeight: 'Księżyc nad/pod płaszczyzną', stNode: 'Słońce od najbliższego węzła', stNext: 'Następne zaćmienie', stWhen: 'Kiedy',
     prevEcl: '⏮ Poprzednie zaćmienie', nextEcl: 'Następne zaćmienie ⏭', eoHalf: '+ 173,3 dnia (następny sezon zaćmień)',
     chkNodes: 'Linia węzłów', chkSeasons: 'Sezony zaćmień i zaćmienia',
+    ariaEoMini: 'Słońce widziane z Ziemi wraz z pobliskim Księżycem',
+    eoMiniNote: 'Z najlepszego miejsca na Ziemi · wschód po lewej',
+    ariaEoMiniL: 'Księżyc widziany z Ziemi wraz z cieniem Ziemi',
+    eoMiniLNote: 'Tak samo z całej nocnej strony Ziemi',
     eoNote: 'Rzeczywiste położenia Księżyca i Ziemi dla wybranej daty (Meeus). Strefy zaćmień w widoku z boku są przybliżone: ok. 1,5° dla zaćmienia Słońca, a cień Ziemi sięga ok. 0,7° (cień) i 1,25° (półcień) od linii.',
     o1t: 'Dwie nachylone orbity', o1p: 'Orbita Księżyca jest nachylona o 5,1° do orbity Ziemi. Połowa leży nad płaszczyzną orbity Ziemi, a połowa pod nią. Dwa punkty przecięcia to węzły, a linia przez nie przechodząca to linia węzłów.',
     o2t: 'Linia zachowuje kierunek', o2p: 'Gdy Ziemia okrąża Słońce, linia węzłów wskazuje (prawie) wciąż ten sam kierunek w przestrzeni, podobnie jak oś Ziemi w zakładce Pory roku. Dlatego na Słońce wskazuje tylko dwa razy w roku.',
@@ -1395,6 +1464,11 @@
       daysN: (n) => (n === 1 ? '1 day' : `${n} days`),
       eoWhen: (date, days) => (days ? `${date} · in ${days}` : `${date} · now`),
       eoSeasonTag: 'eclipse season',
+      eoMiniCover: (state, p) => `${state}: Sun ${p}% covered`,
+      eoMiniSep: (d) => `Moon ${d}° from the Sun`,
+      eoMiniLCover: (state, p) => `${state}: ${p}% of the Moon in the umbra`,
+      eoMiniLPen: 'Penumbral: the Moon dims slightly',
+      eoMiniLSep: (d) => `Moon ${d}° from the shadow’s centre`,
       eoExplainEcl: {
         solar: (name) => `${name}: it is new Moon and the Moon is right next to a node, on the Sun–Earth line, so its shadow falls on Earth. In the side view the Moon sits inside the solar eclipse zone.`,
         lunar: (name) => `${name}: it is full Moon and the Moon is right next to a node, on the Sun–Earth line, so it passes through Earth’s shadow. In the side view the Moon sits inside Earth’s shadow.`,
@@ -1497,6 +1571,11 @@
       daysN: (n) => (n === 1 ? '1 dzień' : `${n} dni`),
       eoWhen: (date, days) => (days ? `${date} · za ${days}` : `${date} · teraz`),
       eoSeasonTag: 'sezon zaćmień',
+      eoMiniCover: (state, p) => `${state}: Słońce zakryte w ${p}%`,
+      eoMiniSep: (d) => `Księżyc ${d}° od Słońca`,
+      eoMiniLCover: (state, p) => `${state}: ${p}% Księżyca w cieniu`,
+      eoMiniLPen: 'Półcieniowe: Księżyc lekko ciemnieje',
+      eoMiniLSep: (d) => `Księżyc ${d}° od środka cienia`,
       eoExplainEcl: {
         solar: (name) => `${name}: jest nów, a Księżyc znajduje się tuż przy węźle, na linii Słońce–Ziemia, więc jego cień pada na Ziemię. W widoku z boku Księżyc jest w strefie zaćmień Słońca.`,
         lunar: (name) => `${name}: jest pełnia, a Księżyc znajduje się tuż przy węźle, na linii Słońce–Ziemia, więc przechodzi przez cień Ziemi. W widoku z boku Księżyc jest w cieniu Ziemi.`,
@@ -2355,8 +2434,9 @@
 
   // Apparent sizes for the simulator.
   const kRatio = () => (R_MOON / (ecl.dist - R_EARTH)) / (R_SUN / (ecl.sunAU * AU_KM));   // Moon ÷ Sun, seen from Earth's surface
-  function shadowRadii() {   // Earth's umbra and penumbra radii at the Moon's distance, in Moon radii (with the usual 2% for the atmosphere)
-    const s = ecl.dist / (ecl.sunAU * AU_KM);
+  const shadowRadii = () => shadowRadiiAt(ecl.dist, ecl.sunAU);
+  function shadowRadiiAt(dist, au) {   // Earth's umbra and penumbra radii at the Moon's distance, in Moon radii (with the usual 2% for the atmosphere)
+    const s = dist / (au * AU_KM);
     return [(1.02 * (R_EARTH - (R_SUN - R_EARTH) * s)) / R_MOON, (1.02 * (R_EARTH + (R_SUN + R_EARTH) * s)) / R_MOON];
   }
   function overlapArea(R, r, d) {
@@ -2674,6 +2754,8 @@
     for (let i = 0; i < 220; i++) el('circle', { cx: f1(r1() * 700), cy: f1(r1() * 700), r: f1(0.3 + r1() * 1.1), fill: '#fff', opacity: f1(0.15 + r1() * 0.6) }, hs);
     const r2 = rng(73), zs = $('eoZStars');
     for (let i = 0; i < 40; i++) el('circle', { cx: f1(r2() * 280), cy: f1(r2() * 230), r: f1(0.3 + r2() * 0.8), fill: '#fff', opacity: f1(0.15 + r2() * 0.5) }, zs);
+    const r3 = rng(79), ls = $('eoMiniLStars');
+    for (let i = 0; i < 25; i++) el('circle', { cx: f1(r3() * 140), cy: f1(r3() * 140), r: f1(0.3 + r3() * 0.7), fill: '#fff', opacity: f1(0.2 + r3() * 0.5) }, ls);
     const p = (a, rr) => `${f1(SCX + rr * Math.cos(a))} ${f1(SCY - rr * Math.sin(a))}`;
     $('eoOrbitArrow').setAttribute('d', `M${p(rad(118), AU + 30)} A${AU + 30} ${AU + 30} 0 0 0 ${p(rad(138), AU + 30)}`);
     const hm = $('eoMonths'), yr = new Date().getFullYear();
@@ -2780,6 +2862,71 @@
     $('eoZMoonLit').setAttribute('d', nowE && !nowE.solar && nowE.type !== 'penumbral' ? '' : halfLeft(qx, qy, 4.7));
     $('eoZSolar').setAttribute('fill-opacity', nowE && nowE.solar ? 0.4 : 0.14);
     $('eoZUmb').setAttribute('opacity', nowE && !nowE.solar ? 0.7 : 0.42);
+
+    // --- Miniature: the Sun seen from the best place on Earth ---
+    {
+      const dist = moonDist(t), au = distAU(t), DEG = 180 / Math.PI;
+      const sunR = (R_SUN / (au * AU_KM)) * DEG, par = Math.asin(R_EARTH / dist) * DEG;
+      const k = (R_MOON / (dist - R_EARTH)) / (R_SUN / (au * AU_KM));
+      // Moon's offset from the Sun in Sun radii (x: west = right, y: north = up), for one observer.
+      // Near a solar eclipse: the eclipse's own geometry (shadow axis at γ Earth radii, moving ~0.55 Earth radii
+      // per hour), seen from the fixed place of greatest eclipse. Otherwise: the lower-precision elongation and
+      // latitude, with the Moon's parallax (up to ~1°) taken off toward the Sun.
+      let ox, oy, sep;
+      const se = list.find((e) => e.solar && Math.abs(e.t - t) < 0.3);
+      if (se) {
+        const along = (t - se.t) * 24 * 0.55, spot = Math.sign(se.g) * Math.min(Math.abs(se.g), 1);
+        ox = (-along * par) / sunR; oy = ((se.g - spot) * par) / sunR;
+        sep = Math.hypot(along, se.g) * par;
+      } else {
+        const gx = -wrapPi(th) * DEG, gy = beta;
+        sep = Math.hypot(gx, gy);
+        const f = sep ? Math.max(0, sep - par) / sep / sunR : 0;
+        ox = gx * f; oy = gy * f;
+      }
+      const d = Math.hypot(ox, oy), S = 16;
+      const cx = f1(70 + ox * S), cy = f1(70 - oy * S), r = f1(k * S);
+      setA('eoMiniMoon', { cx, cy, r });
+      setA('eoMiniMoonF', { cx, cy, r });
+      const st = solarState(d, k), cover = overlapArea(1, k, d) / Math.PI;
+      $('eoMiniSky').setAttribute('fill', st === 'total' ? '#05070f' : mixHex('#2b6cb0', '#05070f', 0.8 * cover ** 5));
+      $('eoMiniCor').setAttribute('opacity', st === 'total' ? 1 : 0);
+      $('eoMiniTitle').textContent = T('ecTitles').solar[1];
+      $('eoMiniInfo').textContent = st !== 'none'
+        ? T('eoMiniCover', T('ecNow')[st], Math.max(1, Math.round(cover * 100)))
+        : T('eoMiniSep', nf(sep, sep < 10 ? 1 : 0));
+    }
+
+    // --- Miniature: the Moon and Earth's shadow, seen from Earth ---
+    {
+      const dist = moonDist(t), DEG = 180 / Math.PI, [ru, rp] = shadowRadiiAt(dist, distAU(t));
+      const mR = (R_MOON / dist) * DEG;   // Moon's angular radius (degrees)
+      // Moon's offset from the centre of Earth's shadow in Moon radii (x: west = right, y: north = up).
+      // Near a lunar eclipse: the eclipse's own geometry (moving ~0.546 Earth radii per hour), matched to its
+      // magnitude; otherwise the lower-precision elongation and latitude.
+      let ox, oy, sep;
+      const le = list.find((e) => !e.solar && Math.abs(e.t - t) < 0.3);
+      if (le) {
+        oy = Math.max(0, le.umb > 0 ? ru + 1 - 2 * le.umb : rp + 1 - 2 * le.pen) * (le.g < 0 ? -1 : 1);
+        ox = -((t - le.t) * 24 * 0.5458 * R_EARTH) / R_MOON;
+        sep = Math.hypot(ox, oy) * mR;
+      } else {
+        const gx = -wrapPi(th - Math.PI) * DEG, gy = beta;
+        sep = Math.hypot(gx, gy);
+        ox = gx / mR; oy = gy / mR;
+      }
+      const S = 12, cx = f1(70 + ox * S), cy = f1(70 - oy * S);
+      setA('eoMiniLMoon', { cx, cy });
+      setA('eoMiniLClipC', { cx, cy });
+      [['eoMiniLPenOut', rp], ['eoMiniLPen', rp], ['eoMiniPenGrad', rp], ['eoMiniLUmbOut', ru], ['eoMiniLUmb', ru], ['eoMiniUmbGrad', ru]]
+        .forEach(([id, r]) => $(id).setAttribute('r', f1(r * S)));
+      $('eoMiniPenStop').setAttribute('offset', (ru / rp).toFixed(3));
+      const d = Math.hypot(ox, oy), st = lunarState(d, ru, rp);
+      $('eoMiniLTitle').textContent = T('ecTitles').lunar[1];
+      $('eoMiniLInfo').textContent = st === 'none' ? T('eoMiniLSep', nf(sep, sep < 10 ? 1 : 0))
+        : st === 'penumbral' ? T('eoMiniLPen')
+        : T('eoMiniLCover', T('ecNow')[st], Math.max(1, Math.round((overlapArea(ru, 1, d) / Math.PI) * 100)));
+    }
 
     // --- Panel ---
     const nd = sunNodeDeg(t), inSeason = nd < SEASON_DEG;

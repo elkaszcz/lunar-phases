@@ -36,6 +36,9 @@ An interactive, single-page explanation of the lunar cycle: why the Moon has pha
 - The "Around the Sun" top view, with eclipses added. The Moon's orbit around Earth is drawn solid where it is above Earth's orbital plane and dashed where it is below. The line of nodes, where the two orbits cross, keeps almost the same direction all year.
 - Eclipse seasons are shaded on Earth's orbit, where the line of nodes points at the Sun, and the year's real eclipses are marked there. Earth gets a ring and the eclipse is named while one is happening.
 - A side view across the Sun–Earth line, with heights exaggerated ×11. It shows the Moon's tilted orbit, the nodes, the solar eclipse zone and Earth's shadow, so you can see whether a new or full Moon will hit or miss.
+- Two small "Seen from Earth" views, side by side:
+  - **The Sun**, from the place of greatest eclipse. The Moon slides across the Sun during a solar eclipse (partial, annular or total, with the corona) and misses it at other new Moons.
+  - **The Moon**, with Earth's shadow (umbra and penumbra) to scale. The Moon passes through the shadow and turns red during a lunar eclipse, or passes above or below it at other full Moons.
 - The date, Moon phase, the Moon's height above or below the plane, how far the Sun is from the nearest node, and the next eclipse.
 - Play/pause, speed, a date picker, *Today*, *Previous/Next eclipse* and *+173.3 days* (to the next eclipse season).
 
