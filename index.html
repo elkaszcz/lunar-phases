@@ -169,6 +169,46 @@
   .sw.noon { width: 10px; height: 10px; background: #fff; border: 2px solid var(--sky); }
   .sw.beam { background: rgba(255, 207, 92, .45); border-radius: 3px; }
 
+  /* Eclipses view */
+  #ecSide, #ecChart { width: 100%; height: auto; display: block; }
+  #ecSky { width: 100%; max-width: 260px; height: auto; display: block; margin: 0 auto; }
+  .ecmark { cursor: pointer; }
+  .ecmark.active { stroke: #fff; stroke-width: 3; }
+  .ecyear { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .ecyear b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  .eclist { display: grid; gap: 8px; }
+  .eclist button { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: center; text-align: left; padding: 8px 10px; }
+  .eclist button.active { border-color: var(--sun); background: #1c2034; }
+  .eclist svg { width: 30px; height: 30px; }
+  .eclist b { display: block; font-size: .95rem; }
+  .eclist small { display: block; color: var(--muted); font-size: .8rem; }
+  #ecPlay { min-width: 96px; font-weight: 600; }
+  #ecPosLabel, #ecOffLabel, #ecDistLabel { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+  #ecPosLabel { min-width: 8.5em; }
+  .sw.umb { background: rgba(177, 140, 255, .6); border-radius: 3px; }
+  .sw.pen { background: rgba(136, 146, 176, .4); border-radius: 3px; }
+  .sw.ant { background: rgba(201, 179, 255, .2); border: 1px dashed #c9b3ff; border-radius: 3px; }
+  .sw.nm { width: 10px; height: 10px; background: #222839; border: 2px solid #8892b0; }
+  .sw.fm { width: 10px; height: 10px; background: #f3eedb; }
+  .sw.se { background: #0b0f1a; border: 2.5px solid var(--sun); }
+  .sw.le { background: #c0603a; border: 1.5px solid #f3eedb; }
+  .sw.season { background: rgba(177, 140, 255, .22); border-radius: 3px; }
+
+  /* Eclipses around the Sun view */
+  #eoHelio { width: 100%; height: auto; display: block; }
+  #eoZoom { width: 100%; max-width: 320px; height: auto; display: block; margin: 0 auto; }
+  .omonth { fill: #6f7899; font-size: 12px; }
+  .omonth.active { fill: var(--text); font-weight: 700; }
+  #eoPlay { min-width: 96px; font-weight: 600; }
+  #eoDayLabel { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; min-width: 10.5em; }
+  .ln.above { border-color: #cfd6ea; }
+  .ln.below { border-color: #cfd6ea; border-top-style: dashed; opacity: .6; }
+  .ln.nodes { border-color: #b18cff; border-top-style: dashed; }
+  .sw.node { width: 10px; height: 10px; background: #b18cff; }
+  .sw.arc { background: rgba(177, 140, 255, .35); border-radius: 3px; }
+  .sw.zone { background: rgba(255, 207, 92, .2); border: 1px dashed var(--sun); border-radius: 3px; }
+  .sw.shadow { background: rgba(192, 96, 58, .55); border-radius: 3px; }
+
   @media (max-width: 920px) {
     .stage { grid-template-columns: 1fr; }
     .ideas { grid-template-columns: 1fr 1fr; }
@@ -180,9 +220,13 @@
     .tabs { gap: 0; }
     .tabs button { padding: 9px 9px; font-size: .9rem; }
     .tabs .badge { font-size: .58rem; padding: 1px 4px; margin-left: 4px; }
+    #tab-eclipses .slider-wrap { flex-wrap: wrap; gap: 4px 12px; }
+    #tab-eclipses .slider-wrap input { flex-basis: 100%; order: 2; }
+    #ecPosLabel { min-width: 0; }
   }
   @media (max-width: 420px) {
     .tabs .badge { display: none; }
+    .tabs button { padding: 8px 7px; font-size: .84rem; }
   }
 </style>
 </head>
@@ -207,6 +251,8 @@
     <button type="button" role="tab" id="tabBtn-phases" aria-controls="tab-phases" aria-selected="true"><span data-i18n="tabPhases">Phases</span></button>
     <button type="button" role="tab" id="tabBtn-advanced" aria-controls="tab-advanced" aria-selected="false" tabindex="-1"><span data-i18n="tabAdv">Around the Sun</span><span class="badge" data-i18n="badge">Advanced</span></button>
     <button type="button" role="tab" id="tabBtn-seasons" aria-controls="tab-seasons" aria-selected="false" tabindex="-1"><span data-i18n="tabSeasons">Seasons</span></button>
+    <button type="button" role="tab" id="tabBtn-eclipses" aria-controls="tab-eclipses" aria-selected="false" tabindex="-1"><span data-i18n="tabEclipses">Eclipses</span></button>
+    <button type="button" role="tab" id="tabBtn-orbits" aria-controls="tab-orbits" aria-selected="false" tabindex="-1"><span data-i18n="tabOrbits">Eclipses around the Sun</span><span class="badge" data-i18n="badge">Advanced</span></button>
   </nav>
 
   <div id="tab-phases" role="tabpanel" aria-labelledby="tabBtn-phases">
@@ -657,6 +703,7 @@
       <div class="row">
         <label class="muted"><span data-i18n="speed">Speed</span>
           <select id="seSpeed">
+            <option value="1" data-i18n="sp1">1 day / sec</option>
             <option value="5" data-i18n="sp5">5 days / sec</option>
             <option value="10" selected data-i18n="sp10">10 days / sec</option>
             <option value="20" data-i18n="sp20">20 days / sec</option>
@@ -707,6 +754,336 @@
         <div class="card idea"><h3><span class="n">4</span><span data-i18n="s4t">Longer days</span></h3><p data-i18n="s4p">The hemisphere leaning toward the Sun also gets longer days: more hours to warm up, fewer to cool down. Beyond the polar circles (66.6°) the Sun can stay up for 24 hours, or not rise at all.</p></div>
         <div class="card idea"><h3><span class="n">5</span><span data-i18n="s5t">Not the distance</span></h3><p data-i18n="s5p">Earth's orbit is almost a circle. We are closest to the Sun in early January, in the middle of northern winter. The 3% change in distance changes sunlight by only about 7%, much less than the tilt does.</p></div>
         <div class="card idea"><h3><span class="n">6</span><span data-i18n="s6t">Opposite seasons</span></h3><p data-i18n="s6p">When it's summer in Europe, it's winter in Australia and Argentina. Near the equator the noon Sun is always high and days are always about 12 hours long, so there are hardly any warm and cold seasons; many places have wet and dry seasons instead.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="tab-eclipses" role="tabpanel" aria-labelledby="tabBtn-eclipses" hidden>
+    <div class="stage">
+      <div class="card">
+        <p class="card-title" id="ecSideTitle">Side view: the Moon's shadow falls on Earth</p>
+        <svg id="ecSide" viewBox="0 0 700 400" role="img" aria-label="Side view of the Sun, Moon and Earth with shadow cones" data-i18n-aria="ariaEcSide">
+          <defs>
+            <radialGradient id="ecSunGlow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#fff6d0"/>
+              <stop offset="0.4" stop-color="#ffd36b"/>
+              <stop offset="0.7" stop-color="#ffaa3c" stop-opacity=".28"/>
+              <stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/>
+            </radialGradient>
+            <marker id="ecArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 0 L10 5 L0 10 z" fill="#ffcf5c"/>
+            </marker>
+            <clipPath id="ecBodyClip"><circle id="ecBodyClipC"/></clipPath>
+          </defs>
+          <g id="ecSideStars"></g>
+          <circle cx="-70" cy="200" r="190" fill="url(#ecSunGlow)"/>
+          <circle cx="-70" cy="200" r="86" fill="#fff1bf"/>
+          <text x="4" y="196" fill="#6b4a00" font-size="13" font-weight="700" data-i18n="sun">SUN</text>
+          <text x="4" y="212" fill="#7a5a10" font-size="10" data-i18n="farAway">far away</text>
+          <g id="ecRays" stroke="#ffcf5c" stroke-width="2" stroke-linecap="round" opacity=".8"></g>
+          <line x1="20" y1="200" x2="700" y2="200" stroke="#3a4468" stroke-width="1" stroke-dasharray="4 6"/>
+          <polygon id="ecPen" fill="#8892b0" opacity=".22"/>
+          <polygon id="ecAnt" fill="#c9b3ff" opacity=".16"/>
+          <polygon id="ecUmb" fill="#b18cff" opacity=".5"/>
+          <g><circle id="ecEarthC" fill="#13284d" stroke="#3a5a8a" stroke-width=".8"/><path id="ecEarthLit" fill="#3d8fe0"/></g>
+          <g><circle id="ecMoonC" fill="#2a3045" stroke="#3a4260" stroke-width=".8"/><path id="ecMoonLit" fill="#f3eedb"/></g>
+          <g clip-path="url(#ecBodyClip)">
+            <polygon id="ecPen2" fill="#000" opacity=".35"/>
+            <polygon id="ecUmb2"/>
+          </g>
+          <circle id="ecYou" cx="540" cy="200" r="5" fill="#fff" stroke="#5cc8ff" stroke-width="2"/>
+          <text id="ecYouTxt" x="532" y="188" fill="#e9ecf6" font-size="12" text-anchor="end" stroke="#0e1324" stroke-width="3" paint-order="stroke" data-i18n="youLbl">You</text>
+          <text id="ecMoonTxt" fill="#e9ecf6" font-size="13" font-weight="600" text-anchor="middle" stroke="#0e1324" stroke-width="4" paint-order="stroke" data-i18n="moonLbl">Moon</text>
+          <text id="ecEarthTxt" fill="#e9ecf6" font-size="13" font-weight="600" text-anchor="middle" stroke="#0e1324" stroke-width="4" paint-order="stroke" data-i18n="earth">Earth</text>
+        </svg>
+        <div class="legend">
+          <span><i class="sw umb"></i><span data-i18n="legUmb">Umbra: full shadow</span></span>
+          <span><i class="sw pen"></i><span data-i18n="legPen">Penumbra: partial shadow</span></span>
+          <span id="ecLegAnt"><i class="sw ant"></i><span data-i18n="legAnt">Antumbra: beyond the umbra's tip</span></span>
+          <span data-i18n="notToScale">Not to scale</span>
+        </div>
+      </div>
+
+      <div class="card view">
+        <div>
+          <p class="card-title" id="ecSkyTitle">Seen from Earth: the Sun</p>
+          <svg id="ecSky" viewBox="0 0 260 260" role="img" aria-label="The eclipse as seen from Earth" data-i18n-aria="ariaEcSky">
+            <defs>
+              <clipPath id="ecSkyClip"><rect width="260" height="260" rx="14"/></clipPath>
+              <clipPath id="ecSunClip"><circle cx="130" cy="130" r="56"/></clipPath>
+              <clipPath id="ecLMoonClip"><circle id="ecLMoonClipC" r="22"/></clipPath>
+              <radialGradient id="ecCorona" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0.42" stop-color="#ffffff" stop-opacity=".95"/>
+                <stop offset="0.5" stop-color="#e6eeff" stop-opacity=".6"/>
+                <stop offset="0.68" stop-color="#b9c8ff" stop-opacity=".2"/>
+                <stop offset="1" stop-color="#b9c8ff" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="ecPenGrad" gradientUnits="userSpaceOnUse" cx="130" cy="130" r="106">
+                <stop id="ecPenStop" offset="0.56" stop-color="#000" stop-opacity=".62"/>
+                <stop offset="1" stop-color="#000" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="ecUmbGrad" gradientUnits="userSpaceOnUse" cx="130" cy="130" r="59">
+                <stop offset="0" stop-color="#2b0d06" stop-opacity=".96"/>
+                <stop offset="0.75" stop-color="#6e2611" stop-opacity=".92"/>
+                <stop offset="1" stop-color="#a0472a" stop-opacity=".85"/>
+              </radialGradient>
+            </defs>
+            <g clip-path="url(#ecSkyClip)">
+              <rect id="ecSkyBg" width="260" height="260" fill="#2b6cb0"/>
+              <g id="ecSkyStars"></g>
+              <g id="ecSolarSky">
+                <circle id="ecCoronaC" cx="130" cy="130" r="132" fill="url(#ecCorona)" opacity="0"/>
+                <circle cx="130" cy="130" r="56" fill="#fff4cf"/>
+                <circle id="ecSMoonFaint" fill="#0b0f1a" opacity=".3"/>
+                <g clip-path="url(#ecSunClip)"><circle id="ecSMoon" fill="#0b0f1a"/></g>
+              </g>
+              <g id="ecLunarSky">
+                <circle id="ecPenOut" cx="130" cy="130" fill="none" stroke="#8892b0" stroke-width="1" stroke-dasharray="3 5" opacity=".7"/>
+                <circle id="ecUmbOut" cx="130" cy="130" fill="none" stroke="#c0603a" stroke-width="1.2" stroke-dasharray="3 5" opacity=".8"/>
+                <circle id="ecLMoon" r="22" fill="#f1ecd9"/>
+                <g clip-path="url(#ecLMoonClip)">
+                  <g id="ecLMaria" fill="#2a2618" opacity=".22">
+                    <ellipse cx="66" cy="104" rx="24" ry="36"/>
+                    <ellipse cx="84" cy="72" rx="21" ry="17"/>
+                    <ellipse cx="122" cy="74" rx="12" ry="11"/>
+                    <ellipse cx="135" cy="99" rx="16" ry="13"/>
+                    <ellipse cx="156" cy="122" rx="10" ry="13"/>
+                    <ellipse cx="94" cy="140" rx="15" ry="10"/>
+                  </g>
+                  <circle id="ecPenFill" cx="130" cy="130" fill="url(#ecPenGrad)"/>
+                  <circle id="ecUmbFill" cx="130" cy="130" fill="url(#ecUmbGrad)"/>
+                </g>
+              </g>
+            </g>
+          </svg>
+          <p class="phase-name" id="ecName">Total solar eclipse</p>
+          <p class="phase-sub" id="ecSub"></p>
+        </div>
+        <div class="stats">
+          <div class="stat"><small data-i18n="stEcNow">Right now</small><b id="ecNow">—</b></div>
+          <div class="stat"><small id="ecCoverLbl">Sun covered now</small><b id="ecCover">—</b></div>
+          <div class="stat"><small id="ecMagLbl">Magnitude at maximum</small><b id="ecMag">—</b></div>
+          <div class="stat"><small id="ecRatioLbl">Moon ÷ Sun size</small><b id="ecRatio">—</b></div>
+        </div>
+        <p class="explain" id="ecExplain"></p>
+      </div>
+    </div>
+
+    <div class="controls card">
+      <div class="row">
+        <div class="seg" role="group" aria-label="Eclipse type" data-i18n-aria="ariaEcType">
+          <button type="button" id="ecSolarBtn" aria-pressed="true" data-i18n="ecSolar">Solar eclipse</button>
+          <button type="button" id="ecLunarBtn" aria-pressed="false" data-i18n="ecLunar">Lunar eclipse</button>
+        </div>
+        <button type="button" id="ecP0">Total</button>
+        <button type="button" id="ecP1">Annular</button>
+        <button type="button" id="ecP2">Partial</button>
+      </div>
+      <div class="row">
+        <button id="ecPlay" type="button" aria-label="Pause animation">❚❚ Pause</button>
+        <div class="slider-wrap">
+          <input id="ecPos" type="range" min="-1" max="1" step="0.001" value="-1" aria-label="Moment in the eclipse" data-i18n-aria="ariaEcPos">
+          <span id="ecPosLabel">before maximum</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="slider-wrap" style="flex-basis:280px">
+          <span class="muted" data-i18n="ecOffset">Miss distance</span>
+          <input id="ecOff" type="range" min="0" max="1" step="0.005" value="0" aria-label="Miss distance" data-i18n-aria="ariaEcOff">
+          <span id="ecOffLabel">0</span>
+        </div>
+        <div class="slider-wrap" style="flex-basis:280px">
+          <span class="muted" data-i18n="moonDistance">Moon distance</span>
+          <input id="ecDist" type="range" min="356500" max="406700" step="100" value="360000" aria-label="Moon distance" data-i18n-aria="ariaEcDist">
+          <span id="ecDistLabel">360,000 km</span>
+        </div>
+      </div>
+      <p class="note" id="ecNote" style="margin:0"></p>
+    </div>
+
+    <section>
+      <h2 data-i18n="ecSeasonsTitle">Eclipse seasons: why not every month?</h2>
+      <div class="stage" style="margin-top:0">
+        <div class="card">
+          <p class="card-title" id="ecChartTitle">Moon's angle above or below Earth's orbital plane</p>
+          <svg id="ecChart" viewBox="0 0 700 280" role="img" aria-label="Chart of the Moon's angle above or below Earth's orbital plane through the year, with eclipses marked" data-i18n-aria="ariaEcChart">
+            <g id="ecChartBg"></g>
+            <g id="ecChartFg"></g>
+          </svg>
+          <div class="legend">
+            <span><i class="ln trail"></i><span data-i18n="legMoonLat">Moon above (+) or below (−) Earth's orbital plane</span></span>
+            <span><i class="sw nm"></i><span data-i18n="legNM">New Moon</span></span>
+            <span><i class="sw fm"></i><span data-i18n="legFM">Full Moon</span></span>
+            <span><i class="sw se"></i><span data-i18n="legSE">Solar eclipse</span></span>
+            <span><i class="sw le"></i><span data-i18n="legLE">Lunar eclipse</span></span>
+            <span><i class="sw season"></i><span data-i18n="legSeason">Eclipse season</span></span>
+          </div>
+          <p class="note" data-i18n="ecChartNote">The Moon's orbit is tilted 5.1°, so at most new and full Moons it sits a few degrees above or below the Sun–Earth line and the shadows miss. Eclipses (large markers) happen only when a new or full Moon falls near 0°. That happens during eclipse seasons (shaded), about every 173 days, when the Sun is near one of the two points where the Moon's orbit crosses Earth's.</p>
+        </div>
+        <div class="card view">
+          <div class="ecyear">
+            <button type="button" id="ecPrevY" aria-label="Previous year" data-i18n-aria="ariaPrevY">◀</button>
+            <b id="ecYear">2026</b>
+            <button type="button" id="ecNextY" aria-label="Next year" data-i18n-aria="ariaNextY">▶</button>
+          </div>
+          <p class="card-title" id="ecListTitle" style="margin:0">Eclipses in 2026</p>
+          <div class="eclist" id="ecList"></div>
+          <p class="note" style="margin:0" data-i18n="ecListNote">Times of greatest eclipse are approximate (± a few minutes) and in your time zone. A total or annular solar eclipse is seen only along a narrow path; a lunar eclipse from wherever the Moon is up. Click an eclipse to replay it above.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="ideasTitle">Key ideas</h2>
+      <div class="ideas">
+        <div class="card idea"><h3><span class="n">1</span><span data-i18n="e1t">Solar eclipse = new Moon</span></h3><p data-i18n="e1p">The Moon passes exactly between the Sun and Earth, and its shadow falls on Earth. The full shadow is small, so a total eclipse is seen only along a narrow path, for at most about 7½ minutes.</p></div>
+        <div class="card idea"><h3><span class="n">2</span><span data-i18n="e2t">Lunar eclipse = full Moon</span></h3><p data-i18n="e2p">Earth passes exactly between the Sun and the Moon, and the Moon moves through Earth's shadow. Anyone who can see the Moon at that time sees the eclipse, and totality can last well over an hour.</p></div>
+        <div class="card idea"><h3><span class="n">3</span><span data-i18n="e3t">A lucky coincidence</span></h3><p data-i18n="e3p">The Sun is about 400 times wider than the Moon but also about 400 times farther away, so both look almost the same size. That is why the Moon can just cover the Sun, or leave a thin ring when it is farther away.</p></div>
+        <div class="card idea"><h3><span class="n">4</span><span data-i18n="e4t">Not every month</span></h3><p data-i18n="e4p">The Moon's orbit is tilted 5.1° to Earth's, so the Moon usually passes above or below the Sun–Earth line. Only when a new or full Moon happens near a crossing point (a node) is there an eclipse: in two "eclipse seasons" a year, with 4 to 7 eclipses in total.</p></div>
+        <div class="card idea"><h3><span class="n">5</span><span data-i18n="e5t">Why the Moon turns red</span></h3><p data-i18n="e5p">In a total lunar eclipse no direct sunlight reaches the Moon. Earth's atmosphere bends red light into the shadow, while blue light is scattered away, as at sunset. How red it gets depends on dust and clouds in Earth's air.</p></div>
+        <div class="card idea"><h3><span class="n">6</span><span data-i18n="e6t">Watch safely</span></h3><p data-i18n="e6p">Never look at the Sun, even mostly covered, without certified eclipse glasses or a pinhole projector: the bright crescent can permanently damage your eyes. Only during totality is it safe to look directly. Lunar eclipses are always safe to watch.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="tab-orbits" role="tabpanel" aria-labelledby="tabBtn-orbits" hidden>
+    <div class="stage">
+      <div class="card">
+        <p class="card-title" data-i18n="eoTitle">Top view of Earth's orbit · the Moon's tilted orbit and its line of nodes</p>
+        <svg id="eoHelio" viewBox="0 0 700 700" role="img" aria-label="Earth orbiting the Sun with the Moon's tilted orbit, its line of nodes and the year's eclipses" data-i18n-aria="ariaEo">
+          <defs>
+            <radialGradient id="eoSunGlow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#fff6d0"/>
+              <stop offset="0.3" stop-color="#ffd36b" stop-opacity=".9"/>
+              <stop offset="0.6" stop-color="#ffaa3c" stop-opacity=".22"/>
+              <stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/>
+            </radialGradient>
+            <marker id="eoArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 0 L10 5 L0 10 z" fill="#8892b0"/>
+            </marker>
+          </defs>
+          <g id="eoStars"></g>
+          <circle cx="350" cy="350" r="110" fill="url(#eoSunGlow)"/>
+          <g id="eoSeasonArcs" fill="none" stroke="#b18cff" stroke-width="16" opacity=".22"></g>
+          <circle cx="350" cy="350" r="270" fill="none" stroke="#3a4468" stroke-width="1.5" stroke-dasharray="4 6"/>
+          <g id="eoMonths" text-anchor="middle" dominant-baseline="central"></g>
+          <path id="eoOrbitArrow" fill="none" stroke="#8892b0" stroke-width="1.5" marker-end="url(#eoArr)"/>
+          <text x="16" y="26" fill="#8892b0" font-size="13" data-i18n="eoCaption">Moon's orbit tilted 5.1° · line of nodes turns once in 18.6 years</text>
+          <line id="eoSunNodes" stroke="#b18cff" stroke-width="1" stroke-dasharray="2 6" opacity=".45"/>
+          <g id="eoMarks"></g>
+          <line id="eoSunLine" x1="350" y1="350" stroke="#ffcf5c" stroke-width="1.2" stroke-dasharray="3 5" opacity=".6"/>
+          <circle cx="350" cy="350" r="26" fill="#fff1bf"/>
+          <text x="350" y="354" fill="#6b4a00" font-size="11" font-weight="700" text-anchor="middle" data-i18n="sun">SUN</text>
+          <circle id="eoFlash" r="30" fill="none" stroke-width="3" opacity="0"/>
+          <line id="eoNodeLine" stroke="#b18cff" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <path id="eoBelow" fill="none" stroke="#cfd6ea" stroke-width="1.5" stroke-dasharray="3 4" opacity=".45"/>
+          <path id="eoAbove" fill="none" stroke="#cfd6ea" stroke-width="2.2" opacity=".95"/>
+          <g id="eoEarth">
+            <circle r="12" fill="#13284d" stroke="#3a5a8a" stroke-width=".8"/>
+            <path d="M0 -12 A12 12 0 0 1 0 12 Z" fill="#3d8fe0"/>
+          </g>
+          <circle id="eoAsc" r="4.5" fill="#b18cff"/>
+          <circle id="eoDesc" r="4" fill="#0e1324" stroke="#b18cff" stroke-width="1.8"/>
+          <g id="eoMoon">
+            <circle id="eoMoonDark" r="5.5" fill="#2a3045"/>
+            <path id="eoMoonLit" fill="#f3eedb" d="M0 -5.5 A5.5 5.5 0 0 1 0 5.5 Z"/>
+          </g>
+          <text id="eoEarthLabel" fill="#e9ecf6" font-size="13" font-weight="600" text-anchor="middle" stroke="#0e1324" stroke-width="4" paint-order="stroke" data-i18n="earth">Earth</text>
+          <text id="eoFlashLabel" font-size="13" font-weight="700" text-anchor="middle" stroke="#0e1324" stroke-width="4" paint-order="stroke"></text>
+        </svg>
+        <div class="legend">
+          <span><i class="ln above"></i><span data-i18n="legAbove">Moon's orbit above Earth's orbital plane</span></span>
+          <span><i class="ln below"></i><span data-i18n="legBelow">below it</span></span>
+          <span><i class="ln nodes"></i><span data-i18n="legNodes">Line of nodes (where the orbits cross)</span></span>
+          <span><i class="sw arc"></i><span data-i18n="legSeasonArc">Eclipse season</span></span>
+          <span><i class="sw se"></i><span data-i18n="legSE">Solar eclipse</span></span>
+          <span><i class="sw le"></i><span data-i18n="legLE">Lunar eclipse</span></span>
+          <span data-i18n="legScale2">Sizes and Moon distance exaggerated · positions computed for real dates</span>
+        </div>
+      </div>
+
+      <div class="card view">
+        <div>
+          <p class="card-title" data-i18n="eoZoomTitle">Side view across the Sun–Earth line</p>
+          <svg id="eoZoom" viewBox="0 0 280 230" role="img" aria-label="Side view of the Moon's orbit showing how far the Moon is above or below the Sun–Earth line" data-i18n-aria="ariaEoZoom">
+            <g id="eoZStars"></g>
+            <rect id="eoZPen" x="140" width="140" fill="#8892b0" opacity=".16"/>
+            <rect id="eoZUmb" x="140" width="140" fill="#c0603a" opacity=".42"/>
+            <rect id="eoZSolar" width="40" rx="6" fill="#ffcf5c" fill-opacity=".14" stroke="#ffcf5c" stroke-dasharray="3 3" stroke-opacity=".6"/>
+            <line x1="0" y1="115" x2="280" y2="115" stroke="#ffcf5c" stroke-width="1" stroke-dasharray="4 5" opacity=".55"/>
+            <polyline id="eoZOrbit" fill="none" stroke="#cfd6ea" stroke-width="1.3" opacity=".55"/>
+            <circle id="eoZAsc" r="4" fill="#b18cff"/>
+            <circle id="eoZDesc" r="3.5" fill="#0e1324" stroke="#b18cff" stroke-width="1.6"/>
+            <circle cx="140" cy="115" r="10" fill="#13284d" stroke="#3a5a8a" stroke-width=".8"/>
+            <path d="M140 105 A10 10 0 0 0 140 125 Z" fill="#3d8fe0"/>
+            <circle id="eoZMoonC" r="4.7" fill="#2a3045" stroke="#5a6488" stroke-width=".6"/>
+            <path id="eoZMoonLit" fill="#f3eedb"/>
+            <text x="6" y="16" fill="#ffcf5c" font-size="11" data-i18n="eozSun">← to the Sun</text>
+            <text id="eoZSolarTxt" fill="#ffcf5c" font-size="10" data-i18n="eozSolar">solar eclipse zone</text>
+            <text id="eoZShadowTxt" x="238" fill="#f0a080" font-size="10" text-anchor="middle" data-i18n="eozShadow">Earth's shadow</text>
+            <text x="274" y="224" fill="#6f7899" font-size="10" text-anchor="end" data-i18n="eozScale">heights ×11</text>
+          </svg>
+          <div class="zlegend">
+            <span><i class="sw zone"></i><span data-i18n="legZone">New Moon here: the Moon's shadow hits Earth</span></span>
+            <span><i class="sw shadow"></i><span data-i18n="legShadow">Full Moon here: the Moon enters Earth's shadow</span></span>
+            <span><i class="sw node"></i><span data-i18n="legNode">Nodes: where the Moon crosses Earth's orbital plane</span></span>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><small data-i18n="stDate">Date</small><b id="eoDoy">—</b></div>
+          <div class="stat"><small data-i18n="stPhase">Moon phase</small><b id="eoPhase">—</b></div>
+          <div class="stat"><small data-i18n="stHeight">Moon above/below plane</small><b id="eoBeta">—</b></div>
+          <div class="stat"><small data-i18n="stNode">Sun from nearest node</small><b id="eoNodeDeg">—</b></div>
+          <div class="stat"><small data-i18n="stNext">Next eclipse</small><b id="eoNext">—</b></div>
+          <div class="stat"><small data-i18n="stWhen">When</small><b id="eoWhen">—</b></div>
+        </div>
+        <p class="explain" id="eoExplain"></p>
+      </div>
+    </div>
+
+    <div class="controls card">
+      <div class="row">
+        <button id="eoPlay" type="button" aria-label="Pause animation">❚❚ Pause</button>
+        <div class="slider-wrap">
+          <input id="eoSlider" type="range" min="0" max="365.25" step="0.05" value="0" aria-label="Date in the year" data-i18n-aria="ariaASlider">
+          <span id="eoDayLabel">1 January</span>
+        </div>
+      </div>
+      <div class="row">
+        <label class="muted date-pick"><span data-i18n="pickDate">Go to date</span>
+          <input type="date" id="eoDate" min="1900-01-01" max="2100-12-31"></label>
+        <button type="button" id="eoToday" data-i18n="today">Today</button>
+      </div>
+      <div class="row">
+        <button type="button" id="eoPrev" data-i18n="prevEcl">⏮ Previous eclipse</button>
+        <button type="button" id="eoNext2" data-i18n="nextEcl">Next eclipse ⏭</button>
+        <button type="button" id="eoHalf" data-i18n="eoHalf">+ 173.3 days (next eclipse season)</button>
+      </div>
+      <div class="row">
+        <label class="muted"><span data-i18n="speed">Speed</span>
+          <select id="eoSpeed">
+            <option value="1" data-i18n="sp1">1 day / sec</option>
+            <option value="5" data-i18n="sp5">5 days / sec</option>
+            <option value="10" selected data-i18n="sp10">10 days / sec</option>
+            <option value="20" data-i18n="sp20">20 days / sec</option>
+            <option value="40" data-i18n="sp40">40 days / sec</option>
+          </select>
+        </label>
+        <label class="chk"><input type="checkbox" id="eoNodesChk" checked> <span data-i18n="chkNodes">Line of nodes</span></label>
+        <label class="chk"><input type="checkbox" id="eoSeasonsChk" checked> <span data-i18n="chkSeasons">Eclipse seasons and eclipses</span></label>
+      </div>
+      <p class="note" style="margin:0" data-i18n="eoNote">Real Moon and Earth positions for the chosen date (Meeus). The eclipse zones in the side view are approximate: about 1.5° for a solar eclipse, and Earth's shadow is about 0.7° (umbra) and 1.25° (penumbra) from the line.</p>
+    </div>
+
+    <section>
+      <h2 data-i18n="ideasTitle">Key ideas</h2>
+      <div class="ideas">
+        <div class="card idea"><h3><span class="n">1</span><span data-i18n="o1t">Two tilted orbits</span></h3><p data-i18n="o1p">The Moon's orbit is tilted 5.1° to Earth's. Half of it lies above Earth's orbital plane and half below. The two crossing points are the nodes, and the line through them is the line of nodes.</p></div>
+        <div class="card idea"><h3><span class="n">2</span><span data-i18n="o2t">The line keeps its direction</span></h3><p data-i18n="o2p">As Earth travels around the Sun, the line of nodes keeps pointing (almost) the same way in space, much like Earth's axis on the Seasons tab. So it points at the Sun only twice a year.</p></div>
+        <div class="card idea"><h3><span class="n">3</span><span data-i18n="o3t">Eclipse seasons</span></h3><p data-i18n="o3p">For about five weeks around those moments, every new and full Moon happens close to Earth's orbital plane, so the shadows can hit. Outside these eclipse seasons the Moon passes above or below and nothing happens.</p></div>
+        <div class="card idea"><h3><span class="n">4</span><span data-i18n="o4t">Eclipses come in pairs</span></h3><p data-i18n="o4p">An eclipse season lasts longer than one lunar month, so it always contains at least one solar eclipse, usually with a lunar eclipse two weeks before or after. Sometimes a season holds three eclipses.</p></div>
+        <div class="card idea"><h3><span class="n">5</span><span data-i18n="o5t">Seasons drift earlier</span></h3><p data-i18n="o5p">The line of nodes slowly turns backwards, once every 18.6 years (about 19° a year). So eclipse seasons arrive about 19 days earlier each year: the "eclipse year" is only 346.6 days long.</p></div>
+        <div class="card idea"><h3><span class="n">6</span><span data-i18n="o6t">The Saros cycle</span></h3><p data-i18n="o6p">223 lunar months (18 years 11 days) almost exactly equal 19 eclipse years. After that time the Sun, Moon and nodes line up the same way again and a very similar eclipse happens: the Saros, known since Babylonian times.</p></div>
       </div>
     </section>
   </div>
@@ -794,6 +1171,10 @@
   Object.assign(STATIC_EN, {
     h1S: 'Why Earth Has Seasons',
     introS: 'Earth’s spin axis is tilted 23.4° and keeps pointing the same way in space as Earth circles the Sun. So for part of the year each hemisphere leans toward the Sun, getting higher, stronger sunlight and longer days. Press play, drag the slider or pick a latitude to see how.',
+    h1O: 'Eclipses Around the Sun',
+    introO: 'The Moon’s orbit is tilted 5.1° to Earth’s, and the line where the two orbits cross keeps (almost) the same direction in space as Earth goes around the Sun. Only twice a year does it point at the Sun, and only then can a new or full Moon line up exactly. Pick a date or press play to watch eclipse seasons come and go.',
+    h1E: 'How Eclipses Work',
+    introE: 'An eclipse happens when the Sun, Earth and Moon line up exactly. At new Moon the Moon’s shadow can fall on Earth (a solar eclipse); at full Moon the Moon can pass through Earth’s shadow (a lunar eclipse). Pick a type, press play, and see why it doesn’t happen every month.',
   });
 
   const STATIC_PL = {
@@ -868,6 +1249,48 @@
     s4t: 'Dłuższe dni', s4p: 'Półkula nachylona ku Słońcu ma też dłuższe dni: więcej godzin na nagrzewanie, mniej na stygnięcie. Za kołami podbiegunowymi (66,6°) Słońce może nie zachodzić przez całą dobę albo w ogóle nie wschodzić.',
     s5t: 'To nie odległość', s5p: 'Orbita Ziemi jest prawie okręgiem. Najbliżej Słońca jesteśmy na początku stycznia, w środku zimy na półkuli północnej. Odległość zmienia się o 3%, a ilość światła tylko o ok. 7% – dużo mniej niż za sprawą nachylenia osi.',
     s6t: 'Odwrotne pory roku', s6p: 'Gdy w Europie jest lato, w Australii i Argentynie trwa zima. W pobliżu równika Słońce w południe zawsze stoi wysoko, a dzień zawsze trwa około 12 godzin, więc pory ciepłe i chłodne prawie się tam nie różnią; w wielu miejscach są za to pory deszczowe i suche.',
+    tabEclipses: 'Zaćmienia',
+    tabOrbits: 'Zaćmienia wokół Słońca',
+    h1O: 'Zaćmienia wokół Słońca',
+    introO: 'Orbita Księżyca jest nachylona o 5,1° do orbity Ziemi, a linia, wzdłuż której obie orbity się przecinają, podczas wędrówki Ziemi wokół Słońca zachowuje (prawie) ten sam kierunek w przestrzeni. Tylko dwa razy w roku wskazuje Słońce i tylko wtedy nów lub pełnia mogą wypaść w idealnym ustawieniu. Wybierz datę albo naciśnij Start, aby zobaczyć, jak przychodzą i mijają sezony zaćmień.',
+    eoTitle: 'Orbita Ziemi z góry · nachylona orbita Księżyca i linia węzłów',
+    ariaEo: 'Ziemia krążąca wokół Słońca z nachyloną orbitą Księżyca, linią węzłów i zaćmieniami w danym roku',
+    eoCaption: 'Orbita Księżyca nachylona o 5,1° · linia węzłów obraca się raz na 18,6 roku',
+    legAbove: 'Orbita Księżyca nad płaszczyzną orbity Ziemi', legBelow: 'pod nią', legNodes: 'Linia węzłów (gdzie orbity się przecinają)',
+    legSeasonArc: 'Sezon zaćmień', legScale2: 'Rozmiary i odległość Księżyca powiększone · położenia obliczone dla rzeczywistych dat',
+    eoZoomTitle: 'Widok z boku w poprzek linii Słońce–Ziemia',
+    ariaEoZoom: 'Widok z boku na orbitę Księżyca pokazujący, jak wysoko nad lub pod linią Słońce–Ziemia jest Księżyc',
+    eozSun: '← do Słońca', eozSolar: 'strefa zaćmień Słońca', eozShadow: 'cień Ziemi', eozScale: 'wysokości ×11',
+    legZone: 'Nów tutaj: cień Księżyca trafia w Ziemię', legShadow: 'Pełnia tutaj: Księżyc wchodzi w cień Ziemi', legNode: 'Węzły: gdzie Księżyc przecina płaszczyznę orbity Ziemi',
+    stPhase: 'Faza Księżyca', stHeight: 'Księżyc nad/pod płaszczyzną', stNode: 'Słońce od najbliższego węzła', stNext: 'Następne zaćmienie', stWhen: 'Kiedy',
+    prevEcl: '⏮ Poprzednie zaćmienie', nextEcl: 'Następne zaćmienie ⏭', eoHalf: '+ 173,3 dnia (następny sezon zaćmień)',
+    chkNodes: 'Linia węzłów', chkSeasons: 'Sezony zaćmień i zaćmienia',
+    eoNote: 'Rzeczywiste położenia Księżyca i Ziemi dla wybranej daty (Meeus). Strefy zaćmień w widoku z boku są przybliżone: ok. 1,5° dla zaćmienia Słońca, a cień Ziemi sięga ok. 0,7° (cień) i 1,25° (półcień) od linii.',
+    o1t: 'Dwie nachylone orbity', o1p: 'Orbita Księżyca jest nachylona o 5,1° do orbity Ziemi. Połowa leży nad płaszczyzną orbity Ziemi, a połowa pod nią. Dwa punkty przecięcia to węzły, a linia przez nie przechodząca to linia węzłów.',
+    o2t: 'Linia zachowuje kierunek', o2p: 'Gdy Ziemia okrąża Słońce, linia węzłów wskazuje (prawie) wciąż ten sam kierunek w przestrzeni, podobnie jak oś Ziemi w zakładce Pory roku. Dlatego na Słońce wskazuje tylko dwa razy w roku.',
+    o3t: 'Sezony zaćmień', o3p: 'Przez około pięć tygodni wokół tych chwil każdy nów i każda pełnia wypadają blisko płaszczyzny orbity Ziemi, więc cienie mogą trafić. Poza sezonami zaćmień Księżyc przechodzi nad lub pod i nic się nie dzieje.',
+    o4t: 'Zaćmienia chodzą parami', o4p: 'Sezon zaćmień trwa dłużej niż jeden miesiąc księżycowy, więc zawsze obejmuje co najmniej jedno zaćmienie Słońca, zwykle z zaćmieniem Księżyca dwa tygodnie wcześniej lub później. Czasem w jednym sezonie są trzy zaćmienia.',
+    o5t: 'Sezony przychodzą wcześniej', o5p: 'Linia węzłów powoli obraca się wstecz, raz na 18,6 roku (ok. 19° rocznie). Dlatego sezony zaćmień przypadają co roku ok. 19 dni wcześniej: „rok zaćmieniowy” trwa tylko 346,6 dnia.',
+    o6t: 'Cykl Saros', o6p: '223 miesiące księżycowe (18 lat i 11 dni) to prawie dokładnie 19 lat zaćmieniowych. Po tym czasie Słońce, Księżyc i węzły ustawiają się znów tak samo i następuje bardzo podobne zaćmienie: to Saros, znany już Babilończykom.',
+    h1E: 'Jak powstają zaćmienia',
+    introE: 'Zaćmienie zachodzi, gdy Słońce, Ziemia i Księżyc ustawią się dokładnie w jednej linii. W nowiu cień Księżyca może paść na Ziemię (zaćmienie Słońca), a w pełni Księżyc może wejść w cień Ziemi (zaćmienie Księżyca). Wybierz rodzaj zaćmienia, naciśnij Start i zobacz, dlaczego nie zdarza się to co miesiąc.',
+    ariaEcSide: 'Widok z boku na Słońce, Księżyc i Ziemię wraz ze stożkami cienia', ariaEcSky: 'Zaćmienie widziane z Ziemi',
+    legUmb: 'Cień (umbra): pełny cień', legPen: 'Półcień: cień częściowy', legAnt: 'Antumbra: obszar za końcem cienia',
+    youLbl: 'Ty', moonLbl: 'Księżyc', stEcNow: 'W tej chwili',
+    ecSolar: 'Zaćmienie Słońca', ecLunar: 'Zaćmienie Księżyca', ariaEcType: 'Rodzaj zaćmienia', ariaEcPos: 'Moment zaćmienia',
+    ecOffset: 'Odsunięcie', ariaEcOff: 'Odsunięcie od środka', ariaEcDist: 'Odległość Księżyca',
+    ecSeasonsTitle: 'Sezony zaćmień: dlaczego nie co miesiąc?',
+    ariaEcChart: 'Wykres kąta, o jaki Księżyc wznosi się nad płaszczyznę orbity Ziemi lub opada pod nią w ciągu roku, z zaznaczonymi zaćmieniami',
+    legMoonLat: 'Księżyc nad (+) lub pod (−) płaszczyzną orbity Ziemi', legNM: 'Nów', legFM: 'Pełnia', legSE: 'Zaćmienie Słońca', legLE: 'Zaćmienie Księżyca', legSeason: 'Sezon zaćmień',
+    ecChartNote: 'Orbita Księżyca jest nachylona o 5,1°, więc podczas większości nowiów i pełni Księżyc jest kilka stopni nad lub pod linią Słońce–Ziemia i cienie mijają cel. Zaćmienia (duże znaczniki) zdarzają się tylko wtedy, gdy nów lub pełnia wypada blisko 0°. Dzieje się tak w sezonach zaćmień (zacienione), mniej więcej co 173 dni, gdy Słońce jest blisko jednego z dwóch punktów, w których orbita Księżyca przecina orbitę Ziemi.',
+    ariaPrevY: 'Poprzedni rok', ariaNextY: 'Następny rok',
+    ecListNote: 'Godziny maksimum są przybliżone (± kilka minut) i podane w Twojej strefie czasowej. Całkowite lub obrączkowe zaćmienie Słońca widać tylko w wąskim pasie, a zaćmienie Księżyca – wszędzie tam, gdzie Księżyc jest nad horyzontem. Kliknij zaćmienie, aby zobaczyć je powyżej.',
+    e1t: 'Zaćmienie Słońca = nów', e1p: 'Księżyc przechodzi dokładnie między Słońcem a Ziemią, a jego cień pada na Ziemię. Pełny cień jest niewielki, więc zaćmienie całkowite widać tylko w wąskim pasie i trwa ono najwyżej ok. 7,5 minuty.',
+    e2t: 'Zaćmienie Księżyca = pełnia', e2p: 'Ziemia znajduje się dokładnie między Słońcem a Księżycem, a Księżyc przechodzi przez jej cień. Widzi je każdy, kto ma w tym czasie Księżyc nad horyzontem, a faza całkowita może trwać ponad godzinę.',
+    e3t: 'Szczęśliwy zbieg okoliczności', e3p: 'Słońce jest ok. 400 razy większe od Księżyca, ale też ok. 400 razy dalej, więc oba wydają się prawie tej samej wielkości. Dlatego Księżyc może dokładnie zakryć Słońce albo – gdy jest dalej – zostawić wąski pierścień.',
+    e4t: 'Nie co miesiąc', e4p: 'Orbita Księżyca jest nachylona o 5,1° do orbity Ziemi, więc Księżyc zwykle przechodzi nad lub pod linią Słońce–Ziemia. Zaćmienie następuje tylko wtedy, gdy nów lub pełnia wypada blisko punktu przecięcia orbit (węzła): w dwóch „sezonach zaćmień” w roku, łącznie od 4 do 7 zaćmień.',
+    e5t: 'Dlaczego Księżyc robi się czerwony', e5p: 'Podczas całkowitego zaćmienia Księżyca nie dociera do niego bezpośrednie światło Słońca. Atmosfera Ziemi załamuje w głąb cienia światło czerwone, a niebieskie rozprasza, jak przy zachodzie Słońca. Odcień zależy od pyłu i chmur w ziemskiej atmosferze.',
+    e6t: 'Obserwuj bezpiecznie', e6p: 'Nigdy nie patrz na Słońce, nawet w większości zakryte, bez atestowanych okularów do zaćmień lub projekcji przez otworek – jasny sierp może trwale uszkodzić wzrok. Bezpośrednio patrzeć można tylko w fazie całkowitej. Zaćmienia Księżyca można oglądać bez żadnych zabezpieczeń.',
     footer: 'Uwaga o skali: w rzeczywistości Księżyc jest oddalony o ok. 30 średnic Ziemi, a Słońce jest jeszcze ok. 390 razy dalej, więc światło słoneczne dociera w praktycznie równoległych promieniach, tak jak na rysunku.',
   };
 
@@ -922,6 +1345,62 @@
         'December solstice: the South Pole leans the full 23.4° toward the Sun. The Sun is overhead at the Tropic of Capricorn (23.4° S), Antarctica has 24-hour daylight, and the Arctic is in polar night. Earth is also nearly at its closest to the Sun, during northern winter: distance is not what makes the seasons.',
         'The south’s lean toward the Sun shrinks as Earth heads for the March equinox. Northern days lengthen again and the noon Sun climbs; in the south, summer fades toward autumn.',
       ],
+      ecTitles: { solar: ['Side view: the Moon’s shadow falls on Earth', 'Seen from Earth: the Sun'], lunar: ['Side view: the Moon passes through Earth’s shadow', 'Seen from Earth: the Moon'] },
+      ecPresets: { solar: ['Total', 'Annular', 'Partial'], lunar: ['Total', 'Partial', 'Penumbral'] },
+      ecNames: {
+        solar: { total: 'Total solar eclipse', annular: 'Annular solar eclipse', hybrid: 'Hybrid solar eclipse', partial: 'Partial solar eclipse', none: 'No eclipse' },
+        lunar: { total: 'Total lunar eclipse', partial: 'Partial lunar eclipse', penumbral: 'Penumbral lunar eclipse', none: 'No eclipse' },
+      },
+      ecNow: { total: 'Total', annular: 'Annular', partial: 'Partial', penumbral: 'Penumbral', none: 'No eclipse' },
+      ecCoverLbl: { solar: 'Sun covered now', lunar: 'Moon in umbra now' },
+      ecMagLbl: { solar: 'Magnitude at maximum', lunar: 'Umbral magnitude' },
+      ecRatioLbl: { solar: 'Moon ÷ Sun size', lunar: 'Umbra width' },
+      ecRatio: { solar: (k) => `×${k}`, lunar: (r) => `${r} Moon widths` },
+      ecSub: {
+        solar: (km, pct, bigger) => `Moon ${km} km away · looks ${pct}% ${bigger ? 'bigger' : 'smaller'} than the Sun`,
+        lunar: (km) => `Moon ${km} km away`,
+      },
+      ecPos: ['before maximum', 'maximum', 'after maximum'],
+      ecOff: { solar: (v) => `${v} Sun widths`, lunar: (v) => `${v} Moon widths` },
+      ecExplain: {
+        solar: {
+          total: 'Total solar eclipse: the Moon is close enough to look slightly bigger than the Sun, so the tip of its dark umbra reaches Earth. Inside that shadow, a strip at most about 270 km wide, day turns to twilight for a few minutes and the Sun’s faint outer atmosphere, the corona, appears.',
+          annular: 'Annular eclipse: the Moon is near the far point of its orbit and looks slightly smaller than the Sun. Its umbra ends before reaching Earth, so even with a perfect line-up a bright “ring of fire” stays around the Moon. Try moving the Moon closer.',
+          partial: 'Partial eclipse: the line-up isn’t exact, so only the Moon’s penumbra (partial shadow) passes over this spot and the Moon covers just part of the Sun. Never look at it without certified eclipse glasses.',
+          none: 'No eclipse: the Moon passes too far above or below the Sun. That is what happens at most new Moons, because the Moon’s orbit is tilted about 5° to Earth’s.',
+        },
+        lunar: {
+          total: 'Total lunar eclipse: the whole Moon passes into Earth’s umbra. It doesn’t disappear but glows coppery red: Earth’s atmosphere bends some sunlight into the shadow and scatters away the blue. It is the light of every sunrise and sunset on Earth at once.',
+          partial: 'Partial lunar eclipse: only part of the Moon enters Earth’s umbra. The dark “bite” has a curved edge: Earth’s round shadow, which ancient Greeks took as evidence that Earth is a sphere.',
+          penumbral: 'Penumbral eclipse: the Moon passes only through Earth’s penumbra, where Earth hides part of the Sun. The Moon dims so slightly that many people never notice.',
+          none: 'No eclipse: the Moon passes above or below Earth’s shadow, as it does at most full Moons.',
+        },
+      },
+      ecNote: {
+        solar: 'Seen from the spot on Earth closest to the shadow’s centre. The side view is not to scale, but the view from Earth is: the Sun is about 400 times wider than the Moon and about 400 times farther away, so they look almost the same size.',
+        lunar: 'Earth’s shadow is drawn to scale: at the Moon’s distance the umbra is about 2.7 Moon widths across and the penumbra about 4.8. A lunar eclipse looks the same from everywhere on Earth’s night side.',
+      },
+      ecShowing: (name, date) => `Showing the ${name.toLowerCase()} of ${date}. `,
+      ecListTitle: (y) => `Eclipses in ${y}`,
+      ecChartTitle: (y) => `Moon’s angle above or below Earth’s orbital plane · ${y}`,
+      ecMagnitude: (m) => `Magnitude ${m}`,
+      ecTotality: (d) => `Totality ${d}`,
+      ecPartialPh: (d) => `Partial phase ${d}`,
+      ecPenMag: (m) => `Penumbral magnitude ${m}`,
+      ecCentral: { total: 'Total only along a narrow path', annular: 'Ring of fire only along a narrow path', hybrid: 'Total in some places, annular in others' },
+      dur: (h, m) => (h ? `${h} h ${m} min` : `${m} min`),
+      ecEcliptic: 'Sun’s path (ecliptic)',
+      ecNone: 'No eclipses found.',
+      numLocale: 'en-GB',
+      daysN: (n) => (n === 1 ? '1 day' : `${n} days`),
+      eoWhen: (date, days) => (days ? `${date} · in ${days}` : `${date} · now`),
+      eoSeasonTag: 'eclipse season',
+      eoExplainEcl: {
+        solar: (name) => `${name}: it is new Moon and the Moon is right next to a node, on the Sun–Earth line, so its shadow falls on Earth. In the side view the Moon sits inside the solar eclipse zone.`,
+        lunar: (name) => `${name}: it is full Moon and the Moon is right next to a node, on the Sun–Earth line, so it passes through Earth’s shadow. In the side view the Moon sits inside Earth’s shadow.`,
+      },
+      eoExplainSeason: (left) => `Eclipse season: the line of nodes points almost at the Sun, so new and full Moons now happen close to Earth’s orbital plane and can cause eclipses. In the side view a node sits near the eclipse zones. This season lasts about ${left} more.`,
+      eoExplainOut: (next) => `Outside eclipse season: the line of nodes points away from the Sun, so at new and full Moon the Moon passes above or below the Sun–Earth line and both shadows miss. The next eclipse season starts in about ${next}.`,
     },
     pl: {
       docTitle: 'Fazy Księżyca',
@@ -968,6 +1447,62 @@
         'Przesilenie grudniowe: biegun południowy jest nachylony do Słońca o pełne 23,4°. Słońce stoi w zenicie nad zwrotnikiem Koziorożca (23,4° S), na Antarktydzie trwa dzień polarny, a w Arktyce noc polarna. Do tego Ziemia jest prawie najbliżej Słońca, i to podczas zimy na północy: to nie odległość tworzy pory roku.',
         'Nachylenie południa ku Słońcu maleje, gdy Ziemia zbliża się do równonocy marcowej. Na północy dni znów się wydłużają, a Słońce w południe wznosi się wyżej; na południu lato przechodzi w jesień.',
       ],
+      ecTitles: { solar: ['Widok z boku: cień Księżyca pada na Ziemię', 'Widok z Ziemi: Słońce'], lunar: ['Widok z boku: Księżyc przechodzi przez cień Ziemi', 'Widok z Ziemi: Księżyc'] },
+      ecPresets: { solar: ['Całkowite', 'Obrączkowe', 'Częściowe'], lunar: ['Całkowite', 'Częściowe', 'Półcieniowe'] },
+      ecNames: {
+        solar: { total: 'Całkowite zaćmienie Słońca', annular: 'Obrączkowe zaćmienie Słońca', hybrid: 'Hybrydowe zaćmienie Słońca', partial: 'Częściowe zaćmienie Słońca', none: 'Brak zaćmienia' },
+        lunar: { total: 'Całkowite zaćmienie Księżyca', partial: 'Częściowe zaćmienie Księżyca', penumbral: 'Półcieniowe zaćmienie Księżyca', none: 'Brak zaćmienia' },
+      },
+      ecNow: { total: 'Całkowite', annular: 'Obrączkowe', partial: 'Częściowe', penumbral: 'Półcieniowe', none: 'Brak zaćmienia' },
+      ecCoverLbl: { solar: 'Zakryte Słońce', lunar: 'Księżyc w cieniu' },
+      ecMagLbl: { solar: 'Wielkość w maksimum', lunar: 'Wielkość zaćmienia' },
+      ecRatioLbl: { solar: 'Księżyc ÷ Słońce', lunar: 'Szerokość cienia' },
+      ecRatio: { solar: (k) => `×${k}`, lunar: (r) => `${r} średnicy Księżyca` },
+      ecSub: {
+        solar: (km, pct, bigger) => `Księżyc ${km} km od Ziemi · wydaje się o ${pct}% ${bigger ? 'większy' : 'mniejszy'} od Słońca`,
+        lunar: (km) => `Księżyc ${km} km od Ziemi`,
+      },
+      ecPos: ['przed maksimum', 'maksimum', 'po maksimum'],
+      ecOff: { solar: (v) => `${v} średnicy Słońca`, lunar: (v) => `${v} średnicy Księżyca` },
+      ecExplain: {
+        solar: {
+          total: 'Całkowite zaćmienie Słońca: Księżyc jest na tyle blisko, że wydaje się nieco większy od Słońca, więc koniec jego cienia (umbry) sięga Ziemi. W tym cieniu, w pasie o szerokości najwyżej ok. 270 km, dzień na kilka minut zmienia się w zmierzch i widać słabo świecącą zewnętrzną atmosferę Słońca – koronę.',
+          annular: 'Zaćmienie obrączkowe: Księżyc jest w pobliżu najdalszego punktu orbity i wydaje się nieco mniejszy od Słońca. Jego cień kończy się przed Ziemią, więc nawet przy idealnym ustawieniu wokół Księżyca zostaje jasny „pierścień ognia”. Spróbuj przysunąć Księżyc bliżej.',
+          partial: 'Zaćmienie częściowe: ustawienie nie jest dokładne, więc nad tym miejscem przechodzi tylko półcień Księżyca, a Księżyc zakrywa jedynie część Słońca. Nigdy nie patrz na nie bez atestowanych okularów do obserwacji zaćmień.',
+          none: 'Brak zaćmienia: Księżyc przechodzi za wysoko lub za nisko względem Słońca. Tak dzieje się podczas większości nowiów, bo orbita Księżyca jest nachylona o ok. 5° do orbity Ziemi.',
+        },
+        lunar: {
+          total: 'Całkowite zaćmienie Księżyca: cały Księżyc wchodzi w cień Ziemi. Nie znika, lecz świeci miedzianą czerwienią: atmosfera Ziemi załamuje część światła słonecznego do wnętrza cienia i rozprasza niebieską barwę. To światło wszystkich wschodów i zachodów Słońca na Ziemi naraz.',
+          partial: 'Częściowe zaćmienie Księżyca: tylko część Księżyca wchodzi w cień Ziemi. Ciemne „ugryzienie” ma zakrzywioną krawędź – to okrągły cień Ziemi, który już starożytni Grecy uznali za dowód, że Ziemia jest kulą.',
+          penumbral: 'Zaćmienie półcieniowe: Księżyc przechodzi tylko przez półcień Ziemi, gdzie Ziemia zasłania część Słońca. Księżyc ciemnieje tak nieznacznie, że wiele osób w ogóle tego nie zauważa.',
+          none: 'Brak zaćmienia: Księżyc przechodzi nad lub pod cieniem Ziemi, jak podczas większości pełni.',
+        },
+      },
+      ecNote: {
+        solar: 'Widok z miejsca na Ziemi najbliższego środka cienia. Widok z boku nie jest w skali, ale widok z Ziemi – tak: Słońce jest ok. 400 razy większe od Księżyca i ok. 400 razy dalej, więc oba wydają się prawie tej samej wielkości.',
+        lunar: 'Cień Ziemi jest narysowany w skali: w odległości Księżyca cień ma ok. 2,7 średnicy Księżyca, a półcień ok. 4,8. Zaćmienie Księżyca wygląda tak samo z każdego miejsca na nocnej stronie Ziemi.',
+      },
+      ecShowing: (name, date) => `Pokazano: ${name} (${date}). `,
+      ecListTitle: (y) => `Zaćmienia w ${y} r.`,
+      ecChartTitle: (y) => `Kąt Księżyca nad lub pod płaszczyzną orbity Ziemi · ${y}`,
+      ecMagnitude: (m) => `Wielkość fazy ${m}`,
+      ecTotality: (d) => `Faza całkowita ${d}`,
+      ecPartialPh: (d) => `Faza częściowa ${d}`,
+      ecPenMag: (m) => `Wielkość fazy półcieniowej ${m}`,
+      ecCentral: { total: 'Całkowite tylko w wąskim pasie', annular: '„Pierścień ognia” tylko w wąskim pasie', hybrid: 'W jednych miejscach całkowite, w innych obrączkowe' },
+      dur: (h, m) => (h ? `${h} h ${m} min` : `${m} min`),
+      ecEcliptic: 'droga Słońca (ekliptyka)',
+      ecNone: 'Nie znaleziono zaćmień.',
+      numLocale: 'pl-PL',
+      daysN: (n) => (n === 1 ? '1 dzień' : `${n} dni`),
+      eoWhen: (date, days) => (days ? `${date} · za ${days}` : `${date} · teraz`),
+      eoSeasonTag: 'sezon zaćmień',
+      eoExplainEcl: {
+        solar: (name) => `${name}: jest nów, a Księżyc znajduje się tuż przy węźle, na linii Słońce–Ziemia, więc jego cień pada na Ziemię. W widoku z boku Księżyc jest w strefie zaćmień Słońca.`,
+        lunar: (name) => `${name}: jest pełnia, a Księżyc znajduje się tuż przy węźle, na linii Słońce–Ziemia, więc przechodzi przez cień Ziemi. W widoku z boku Księżyc jest w cieniu Ziemi.`,
+      },
+      eoExplainSeason: (left) => `Sezon zaćmień: linia węzłów wskazuje prawie na Słońce, więc nowie i pełnie wypadają teraz blisko płaszczyzny orbity Ziemi i mogą dać zaćmienia. W widoku z boku węzeł jest blisko stref zaćmień. Ten sezon potrwa jeszcze ok. ${left}.`,
+      eoExplainOut: (next) => `Poza sezonem zaćmień: linia węzłów wskazuje w bok od Słońca, więc w nowiu i pełni Księżyc przechodzi nad lub pod linią Słońce–Ziemia i oba cienie mijają cel. Następny sezon zaćmień zacznie się za ok. ${next}.`,
     },
   };
   const T = (key, ...args) => { const v = key in STR[lang] ? STR[lang][key] : STR.en[key]; return typeof v === 'function' ? v(...args) : v; };
@@ -1743,13 +2278,576 @@
   $('seChart').addEventListener('pointermove', (e) => { if (chartDrag) chartPick(e); });
   ['pointerup', 'pointercancel'].forEach((ev) => $('seChart').addEventListener(ev, () => { chartDrag = false; }));
 
+  // =====================================================================
+  // Eclipses view
+  // =====================================================================
+  const R_MOON = 1737.4, R_EARTH = 6378.14, R_SUN = 695700, AU_KM = 149597870.7;
+  // Simulator ranges: miss distance B and half-sweep Z, in Sun radii (solar) or Moon radii (lunar).
+  const EC = { solar: { B: 2.3, Z: 2.5 }, lunar: { B: 6.4, Z: 7 } };
+  const EC_PRESETS = { solar: [[0, 360000], [0, 404000], [0.5, 384400]], lunar: [[0.12, 384400], [0.45, 384400], [0.72, 384400]] };
+  const ecl = { mode: 'solar', z: -1, off: 0, dist: 360000, sunAU: 1, playing: state.playing, built: false, year: new Date().getFullYear(), chartKey: '', list: [], active: null };
+
+  // Moon's ecliptic latitude (degrees) and distance (km): main terms of Meeus ch. 47.
+  function lunarArgs(t) {
+    const d = t - J2000;
+    return { D: rad(297.8501921 + 12.19074912 * d), M: rad(357.5291092 + 0.98560028 * d), Mp: rad(134.9633964 + 13.06499295 * d), F: rad(93.272095 + 13.22935024 * d) };
+  }
+  function moonLat(t) {
+    const { D, Mp, F } = lunarArgs(t), s = Math.sin;
+    return 5.128122 * s(F) + 0.280602 * s(Mp + F) + 0.277693 * s(Mp - F) + 0.173237 * s(2 * D - F)
+      + 0.055413 * s(2 * D - Mp + F) + 0.046271 * s(2 * D - Mp - F) + 0.032573 * s(2 * D + F) + 0.017198 * s(2 * Mp + F);
+  }
+  function moonDist(t) {
+    const { D, M, Mp, F } = lunarArgs(t), c = Math.cos;
+    return 385000.56 - 20905.355 * c(Mp) - 3699.111 * c(2 * D - Mp) - 2955.968 * c(2 * D) - 569.925 * c(2 * Mp)
+      + 48.888 * c(M) - 3.149 * c(2 * F) + 246.158 * c(2 * D - 2 * Mp) - 152.138 * c(2 * D - M - Mp) - 170.733 * c(2 * D + Mp)
+      - 204.586 * c(2 * D - M) - 129.62 * c(M - Mp) + 108.743 * c(D) + 104.755 * c(M + Mp);
+  }
+  const deltaT = (year) => { const y = year - 2000; return 62.92 + 0.32217 * y + 0.005589 * y * y; };   // seconds, rough
+
+  // Eclipse at lunation k (integer = new Moon, k + 0.5 = full Moon), Meeus ch. 54. Returns null if none.
+  function eclipseAt(k) {
+    const T = k / 1236.85, T2 = T * T, T3 = T2 * T, T4 = T3 * T, s = Math.sin, c = Math.cos;
+    const F = rad(160.7108 + 390.67050284 * k - 0.0016118 * T2 - 0.00000227 * T3 + 0.000000011 * T4);
+    if (Math.abs(s(F)) > 0.36) return null;
+    const M = rad(2.5534 + 29.1053567 * k - 0.0000014 * T2 - 0.00000011 * T3);
+    const Mp = rad(201.5643 + 385.81693528 * k + 0.0107582 * T2 + 0.00001238 * T3 - 0.000000058 * T4);
+    const Om = rad(124.7746 - 1.56375588 * k + 0.0020672 * T2 + 0.00000215 * T3);
+    const E = 1 - 0.002516 * T - 0.0000074 * T2;
+    const F1 = F - rad(0.02665) * s(Om), A1 = rad(299.77 + 0.107408 * k - 0.009173 * T2);
+    const solar = Number.isInteger(k);
+    const jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T2 - 0.00000015 * T3 + 0.00000000073 * T4
+      + (solar ? -0.4075 : -0.4065) * s(Mp) + (solar ? 0.1721 : 0.1727) * E * s(M)
+      + 0.0161 * s(2 * Mp) - 0.0097 * s(2 * F1) + 0.0073 * E * s(Mp - M) - 0.005 * E * s(Mp + M)
+      - 0.0023 * s(Mp - 2 * F1) + 0.0021 * E * s(2 * M) + 0.0012 * s(Mp + 2 * F1) + 0.0006 * E * s(2 * Mp + M)
+      - 0.0004 * s(3 * Mp) - 0.0003 * E * s(M + 2 * F1) + 0.0003 * s(A1) - 0.0002 * E * s(M - 2 * F1)
+      - 0.0002 * E * s(2 * Mp - M) - 0.0002 * s(Om);
+    const P = 0.207 * E * s(M) + 0.0024 * E * s(2 * M) - 0.0392 * s(Mp) + 0.0116 * s(2 * Mp)
+      - 0.0073 * E * s(Mp + M) + 0.0067 * E * s(Mp - M) + 0.0118 * s(2 * F1);
+    const Q = 5.2207 - 0.0048 * E * c(M) + 0.002 * E * c(2 * M) - 0.3299 * c(Mp) - 0.006 * E * c(Mp + M) + 0.0041 * E * c(Mp - M);
+    const g = (P * c(F1) + Q * s(F1)) * (1 - 0.0048 * Math.abs(c(F1)));
+    const u = 0.0059 + 0.0046 * E * c(M) - 0.0182 * c(Mp) + 0.0004 * c(2 * Mp) - 0.0005 * c(M + Mp);
+    const ag = Math.abs(g);
+    const t = jde - 2440587.5 - deltaT(2000 + k / 12.3685) / 86400;
+    if (solar) {
+      if (ag > 1.5433 + u) return null;
+      let type = 'partial';
+      if (ag < 0.9972 + (ag >= 0.9972 ? Math.abs(u) : 0)) {
+        type = u < 0 ? 'total' : u > 0.0047 ? 'annular' : u < 0.00464 * Math.sqrt(Math.max(0, 1 - g * g)) ? 'hybrid' : 'annular';
+      }
+      return { k, solar, type, t, g, u, mag: (1.5433 + u - ag) / (0.5461 + 2 * u) };
+    }
+    const pen = (1.5573 + u - ag) / 0.545, umb = (1.0128 - u - ag) / 0.545;
+    if (pen <= 0) return null;
+    const n = 0.5458 + 0.04 * c(Mp), semi = (r) => (r > ag ? (60 / n) * Math.sqrt(r * r - g * g) : 0);
+    return { k, solar, type: umb >= 1 ? 'total' : umb > 0 ? 'partial' : 'penumbral', t, g, u, pen, umb, semiP: semi(1.0128 - u), semiT: semi(0.4678 - u) };
+  }
+  function eclipsesIn(year) {
+    const k0 = Math.floor((year - 2000) * 12.3685) - 2, out = [];
+    for (let i = 0; i < 17; i++) {
+      for (const k of [k0 + i, k0 + i + 0.5]) {
+        const e = eclipseAt(k);
+        if (e && new Date(e.t * DAY_MS).getFullYear() === year) out.push(e);
+      }
+    }
+    return out.sort((a, b) => a.t - b.t);
+  }
+
+  // Apparent sizes for the simulator.
+  const kRatio = () => (R_MOON / (ecl.dist - R_EARTH)) / (R_SUN / (ecl.sunAU * AU_KM));   // Moon ÷ Sun, seen from Earth's surface
+  function shadowRadii() {   // Earth's umbra and penumbra radii at the Moon's distance, in Moon radii (with the usual 2% for the atmosphere)
+    const s = ecl.dist / (ecl.sunAU * AU_KM);
+    return [(1.02 * (R_EARTH - (R_SUN - R_EARTH) * s)) / R_MOON, (1.02 * (R_EARTH + (R_SUN + R_EARTH) * s)) / R_MOON];
+  }
+  function overlapArea(R, r, d) {
+    if (d >= R + r) return 0;
+    if (d <= Math.abs(R - r)) return Math.PI * Math.min(R, r) ** 2;
+    const a = r * r * Math.acos((d * d + r * r - R * R) / (2 * d * r));
+    const b = R * R * Math.acos((d * d + R * R - r * r) / (2 * d * R));
+    return a + b - 0.5 * Math.sqrt((-d + r + R) * (d + r - R) * (d - r + R) * (d + r + R));
+  }
+  const solarState = (d, k) => (d >= 1 + k ? 'none' : k >= 1 && d <= k - 1 ? 'total' : k < 1 && d <= 1 - k ? 'annular' : 'partial');
+  const lunarState = (d, ru, rp) => (d <= ru - 1 ? 'total' : d < ru + 1 ? 'partial' : d < rp + 1 ? 'penumbral' : 'none');
+  function mixHex(a, b, f) {
+    const p = (h, i) => parseInt(h.slice(i, i + 2), 16);
+    return '#' + [1, 3, 5].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * f).toString(16).padStart(2, '0')).join('');
+  }
+  const halfLeft = (x, y, r) => `M${f1(x)} ${f1(y - r)} A${r} ${r} 0 0 0 ${f1(x)} ${f1(y + r)} Z`;
+  const pts = (...p) => p.map(([x, y]) => `${f1(x)},${f1(y)}`).join(' ');
+  const hhmm = (dt) => `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+  function fmtDur(min) { const h = Math.floor(min / 60), m = Math.round(min - h * 60); return m === 60 ? T('dur', h + 1, 0) : T('dur', h, m); }
+
+  function buildEcl() {
+    const r1 = rng(53), ss = $('ecSideStars');
+    for (let i = 0; i < 120; i++) el('circle', { cx: f1(130 + r1() * 570), cy: f1(r1() * 400), r: f1(0.3 + r1() * 1.1), fill: '#fff', opacity: f1(0.15 + r1() * 0.55) }, ss);
+    const r2 = rng(61), ks = $('ecSkyStars');
+    for (let i = 0; i < 45; i++) el('circle', { cx: f1(r2() * 260), cy: f1(r2() * 260), r: f1(0.4 + r2() * 0.9), fill: '#fff', opacity: f1(0.3 + r2() * 0.6) }, ks);
+    [70, 125, 275, 330].forEach((y) => el('line', { x1: 118, y1: y, x2: 160, y2: y, 'marker-end': 'url(#ecArr)' }, $('ecRays')));
+    ecl.built = true;
+  }
+
+  function renderEcl() {
+    if (!ecl.built) buildEcl();
+    if (ecl.chartKey !== `${lang}|${ecl.year}`) buildEcChart();
+    const solar = ecl.mode === 'solar', mode = ecl.mode, P = EC[mode];
+    const b = ecl.off * P.B, z = ecl.z * P.Z, d = Math.hypot(b, z);
+    const k = kRatio(), [ru, rp] = shadowRadii();
+    const CY = 200, X1 = 700;
+
+    // --- Side view (the Moon is drawn at its current distance from the Sun–Earth line) ---
+    let mx, my, mr, ex, er;
+    if (solar) {
+      const A = 0.0889, OX = 540;            // Sun's angular radius in the drawing; observer on Earth
+      mr = 16; ex = 600; er = 60;
+      const Do = mr / (k * A);
+      mx = OX - Do; my = CY - d * A * Do;
+      const ax = mx + mr / A;                // tip of the umbra
+      $('ecUmb').setAttribute('points', pts([mx, my - mr], [ax, my], [mx, my + mr]));
+      $('ecAnt').setAttribute('points', pts([ax, my], [X1, my - A * (X1 - ax)], [X1, my + A * (X1 - ax)]));
+      $('ecPen').setAttribute('points', pts([mx, my - mr], [X1, my - mr - A * (X1 - mx)], [X1, my + mr + A * (X1 - mx)], [mx, my + mr]));
+      setA('ecBodyClipC', { cx: ex, cy: CY, r: er });
+      $('ecUmb2').setAttribute('fill', '#000');
+      $('ecUmb2').setAttribute('opacity', '.8');
+    } else {
+      ex = 300; er = 44; mr = 12;
+      const Dd = (280 * ecl.dist) / 384400;
+      mx = ex + Dd; my = CY - d * mr;
+      const au = (er - ru * mr) / Dd, ap = (rp * mr - er) / Dd, ax = ex + er / au;
+      $('ecUmb').setAttribute('points', pts([ex, CY - er], [ax, CY], [ex, CY + er]));
+      $('ecAnt').setAttribute('points', '');
+      $('ecPen').setAttribute('points', pts([ex, CY - er], [X1, CY - er - ap * (X1 - ex)], [X1, CY + er + ap * (X1 - ex)], [ex, CY + er]));
+      setA('ecBodyClipC', { cx: f1(mx), cy: f1(my), r: mr });
+      $('ecUmb2').setAttribute('fill', '#8a3416');
+      $('ecUmb2').setAttribute('opacity', '.88');
+    }
+    $('ecPen2').setAttribute('points', $('ecPen').getAttribute('points'));
+    $('ecUmb2').setAttribute('points', $('ecUmb').getAttribute('points'));
+    setA('ecEarthC', { cx: ex, cy: CY, r: er });
+    $('ecEarthLit').setAttribute('d', halfLeft(ex, CY, er));
+    setA('ecMoonC', { cx: f1(mx), cy: f1(my), r: mr });
+    $('ecMoonLit').setAttribute('d', halfLeft(mx, my, mr));
+    setA('ecMoonTxt', { x: f1(mx), y: f1(my - mr - 10) });
+    setA('ecEarthTxt', { x: ex, y: CY + er + 20 });
+    $('ecYou').style.display = $('ecYouTxt').style.display = $('ecLegAnt').style.display = solar ? '' : 'none';
+
+    // --- Seen from Earth ---
+    let now, atMax, cover, mag;
+    if (solar) {
+      const S = 56, sx = 130 + z * S, sy = 130 - b * S, sr = f1(k * S);
+      setA('ecSMoon', { cx: f1(sx), cy: f1(sy), r: sr });
+      setA('ecSMoonFaint', { cx: f1(sx), cy: f1(sy), r: sr });
+      now = solarState(d, k); atMax = solarState(b, k);
+      cover = overlapArea(1, k, d) / Math.PI;
+      mag = atMax === 'none' ? 0 : b <= Math.abs(k - 1) ? k : (1 + k - b) / 2;
+      $('ecSkyBg').setAttribute('fill', now === 'total' ? '#05070f' : mixHex('#2b6cb0', '#05070f', 0.8 * cover ** 5));
+      $('ecCoronaC').setAttribute('opacity', now === 'total' ? 1 : 0);
+      $('ecSkyStars').setAttribute('opacity', now === 'total' ? 0.9 : 0);
+    } else {
+      const S = 22, sx = f1(130 + z * S), sy = f1(130 - b * S);
+      setA('ecLMoon', { cx: sx, cy: sy });
+      setA('ecLMoonClipC', { cx: sx, cy: sy });
+      $('ecLMaria').setAttribute('transform', `translate(${sx} ${sy}) scale(.25) translate(-110 -110)`);
+      setA('ecPenOut', { r: f1(rp * S) }); setA('ecPenFill', { r: f1(rp * S) }); setA('ecPenGrad', { r: f1(rp * S) });
+      setA('ecUmbOut', { r: f1(ru * S) }); setA('ecUmbFill', { r: f1(ru * S) }); setA('ecUmbGrad', { r: f1(ru * S) });
+      $('ecPenStop').setAttribute('offset', (ru / rp).toFixed(3));
+      now = lunarState(d, ru, rp); atMax = lunarState(b, ru, rp);
+      cover = overlapArea(ru, 1, d) / Math.PI;
+      mag = (ru + 1 - b) / 2;
+      $('ecSkyBg').setAttribute('fill', '#070a14');
+      $('ecSkyStars').setAttribute('opacity', 0.9);
+    }
+    $('ecSolarSky').style.display = solar ? '' : 'none';
+    $('ecLunarSky').style.display = solar ? 'none' : '';
+
+    // --- Text ---
+    const names = T('ecNames')[mode];
+    $('ecName').textContent = ecl.active && ecl.active.type === 'hybrid' ? names.hybrid : names[atMax];
+    const km = Math.round(ecl.dist / 100) * 100;
+    const kmTxt = km.toLocaleString(T('numLocale'));
+    $('ecSub').textContent = solar ? T('ecSub').solar(kmTxt, nf(Math.abs(k - 1) * 100), k >= 1) : T('ecSub').lunar(kmTxt);
+    $('ecNow').textContent = T('ecNow')[now];
+    $('ecCover').textContent = `${Math.round(cover * 100)}%`;
+    $('ecMag').textContent = mag > 0 ? nf(mag, solar ? 3 : 2) : '—';
+    $('ecRatio').textContent = solar ? T('ecRatio').solar(nf(k, 3)) : T('ecRatio').lunar(nf(ru, 1));
+    $('ecCoverLbl').textContent = T('ecCoverLbl')[mode];
+    $('ecMagLbl').textContent = T('ecMagLbl')[mode];
+    $('ecRatioLbl').textContent = T('ecRatioLbl')[mode];
+    $('ecExplain').textContent = T('ecExplain')[mode][atMax];
+    const titles = T('ecTitles')[mode];
+    $('ecSideTitle').textContent = titles[0];
+    $('ecSkyTitle').textContent = titles[1];
+    T('ecPresets')[mode].forEach((name, i) => { $(`ecP${i}`).textContent = name; });
+    $('ecSolarBtn').setAttribute('aria-pressed', String(solar));
+    $('ecLunarBtn').setAttribute('aria-pressed', String(!solar));
+    const showing = ecl.active ? T('ecShowing', T('ecNames')[mode][ecl.active.type], T('aDayLabel', ...ecl.active.date)) : '';
+    $('ecNote').textContent = showing + T('ecNote')[mode];
+
+    // --- Controls ---
+    $('ecPos').value = ecl.z.toFixed(3);
+    const pl = T('ecPos'), pi = Math.abs(ecl.z) < 0.02 ? 1 : ecl.z < 0 ? 0 : 2;
+    $('ecPosLabel').textContent = pl[pi];
+    $('ecPos').setAttribute('aria-valuetext', pl[pi]);
+    $('ecOff').value = ecl.off.toFixed(3);
+    $('ecOffLabel').textContent = T('ecOff')[mode](nf(b / 2, 2));
+    $('ecOff').setAttribute('aria-valuetext', $('ecOffLabel').textContent);
+    $('ecDist').value = Math.min(406700, Math.max(356500, ecl.dist));
+    $('ecDistLabel').textContent = `${kmTxt} km`;
+    $('ecDist').setAttribute('aria-valuetext', `${kmTxt} km`);
+  }
+
+  // ---------- Eclipse-season chart and list ----------
+  const EX0 = 44, EX1 = 688, EY0 = 16, EY1 = 240;
+  const ecX = (d, yl) => EX0 + (d / yl) * (EX1 - EX0);
+  const ecY = (deg) => EY0 + ((6 - deg) / 12) * (EY1 - EY0);
+  function buildEcChart() {
+    const y = ecl.year, ys = yearStart(y), yl = yearLen(y), bg = $('ecChartBg'), fg = $('ecChartFg');
+    bg.textContent = ''; fg.textContent = '';
+
+    // Eclipse seasons: the Sun within ~17° of one of the Moon's nodes
+    let run = null;
+    const last = Math.ceil(yl);
+    for (let i = 0; i <= last; i++) {
+      const t = ys + Math.min(i, yl), node = rad(125.04452 - 0.0529537648 * (t - J2000));
+      const e = Math.abs(wrapPi(sunLon(t) - node)), inS = e < rad(17) || e > Math.PI - rad(17);
+      if (inS && run === null) run = i;
+      if (run !== null && (!inS || i === last)) {
+        el('rect', { x: f1(ecX(run, yl)), y: EY0, width: f1(ecX(Math.min(i, yl), yl) - ecX(run, yl)), height: EY1 - EY0, fill: '#b18cff', opacity: 0.13 }, bg);
+        run = null;
+      }
+    }
+    [-5, 0, 5].forEach((v) => {
+      el('line', { x1: EX0, x2: EX1, y1: f1(ecY(v)), y2: f1(ecY(v)), stroke: v ? '#232b45' : '#ffcf5c', 'stroke-width': v ? 1 : 1.2, 'stroke-dasharray': v ? '' : '5 5', opacity: v ? 1 : 0.6 }, bg);
+      el('text', { x: EX0 - 8, y: f1(ecY(v) + 4), 'text-anchor': 'end', fill: '#8892b0', 'font-size': 12 }, bg).textContent = `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}°`;
+    });
+    el('text', { x: EX1 - 4, y: f1(ecY(0) - 6), 'text-anchor': 'end', fill: '#ffcf5c', 'font-size': 11, opacity: 0.85 }, bg).textContent = T('ecEcliptic');
+    for (let m = 0; m < 12; m++) {
+      const a = new Date(y, m, 1).getTime() / DAY_MS - ys, b2 = new Date(y, m + 1, 1).getTime() / DAY_MS - ys, x = f1(ecX(a, yl));
+      el('line', { x1: x, x2: x, y1: EY0, y2: EY1 + 6, stroke: '#232b45', 'stroke-width': 1 }, bg);
+      el('text', { x: f1(ecX((a + b2) / 2, yl)), y: EY1 + 24, 'text-anchor': 'middle', fill: '#8892b0', 'font-size': 12 }, bg).textContent = T('monthShort', m);
+    }
+    const cp = [];
+    for (let dd = 0; dd <= yl; dd += 0.25) cp.push(`${f1(ecX(dd, yl))},${f1(ecY(moonLat(ys + dd)))}`);
+    el('polyline', { points: cp.join(' '), fill: 'none', stroke: '#cfd6ea', 'stroke-width': 1.3, opacity: 0.55, 'stroke-linejoin': 'round' }, bg);
+    const now = Date.now() / DAY_MS;
+    if (now >= ys && now < ys + yl) {
+      const x = f1(ecX(now - ys, yl));
+      el('line', { x1: x, x2: x, y1: EY0, y2: EY1, stroke: '#e9ecf6', 'stroke-width': 1, opacity: 0.5 }, bg);
+    }
+
+    const list = eclipsesIn(y);
+    ecl.list = list;
+    const near = (t) => list.some((e) => Math.abs(e.t - t) < 1);
+    [[newMoonNear, true], [fullMoonNear, false]].forEach(([fn, isNew]) => {
+      let t = fn(ys + 1);
+      if (t > ys) t = fn(t - SYN);
+      for (; t < ys + yl; t = fn(t + SYN)) {
+        if (t < ys || near(t)) continue;
+        el('circle', { cx: f1(ecX(t - ys, yl)), cy: f1(ecY(moonLat(t))), r: 3.5, fill: isNew ? '#222839' : '#f3eedb', stroke: isNew ? '#8892b0' : 'none', 'stroke-width': 1.5 }, fg);
+      }
+    });
+    list.forEach((e, i) => {
+      const x = ecX(e.t - ys, yl), yy = ecY(moonLat(e.t)), dt = new Date(e.t * DAY_MS);
+      const c = el('circle', { class: 'ecmark', 'data-i': i, cx: f1(x), cy: f1(yy), r: 7, fill: e.solar ? '#0b0f1a' : '#c0603a', stroke: e.solar ? '#ffcf5c' : '#f3eedb', 'stroke-width': e.solar ? 2.5 : 1.5 }, fg);
+      el('title', {}, c).textContent = T('ecNames')[e.solar ? 'solar' : 'lunar'][e.type];
+      c.addEventListener('click', () => loadEclipse(e));
+      el('text', { x: f1(x), y: f1(e.solar ? yy - 13 : yy + 22), 'text-anchor': 'middle', fill: e.solar ? '#ffcf5c' : '#f0a080', 'font-size': 11, stroke: '#0e1324', 'stroke-width': 3, 'paint-order': 'stroke' }, fg)
+        .textContent = `${dt.getDate()} ${T('monthShort', dt.getMonth())}`;
+    });
+    buildEcList(list);
+    $('ecChartTitle').textContent = T('ecChartTitle', y);
+    $('ecYear').textContent = y;
+    $('ecPrevY').disabled = y <= 1900;
+    $('ecNextY').disabled = y >= 2100;
+    ecl.chartKey = `${lang}|${y}`;
+    markActive();
+  }
+
+  function ecIcon(e) {
+    if (e.solar) {
+      const moon = e.type === 'partial' ? '<circle cx="20" cy="10" r="11" fill="#0b0f1a"/>'
+        : e.type === 'annular' ? '<circle cx="15" cy="15" r="9" fill="#0b0f1a"/>'
+        : '<circle cx="15" cy="15" r="11.5" fill="#0b0f1a"/>';
+      const corona = e.type === 'total' || e.type === 'hybrid' ? '<circle cx="15" cy="15" r="13" fill="none" stroke="#e6eeff" stroke-width="2" opacity=".7"/>' : '';
+      return `<svg viewBox="0 0 30 30" aria-hidden="true">${corona}<circle cx="15" cy="15" r="11" fill="#ffcf5c"/>${moon}</svg>`;
+    }
+    const shade = e.type === 'total' ? '<circle cx="15" cy="15" r="11" fill="#a5462a"/>'
+      : e.type === 'partial' ? '<path d="M15 4 A11 11 0 0 0 15 26 A7 11 0 0 1 15 4Z" fill="#7a2a12"/>'
+      : '<circle cx="15" cy="15" r="11" fill="#000" opacity=".3"/>';
+    return `<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="#f1ecd9"/>${shade}</svg>`;
+  }
+  function buildEcList(list) {
+    const box = $('ecList');
+    box.textContent = '';
+    $('ecListTitle').textContent = T('ecListTitle', ecl.year);
+    if (!list.length) { box.textContent = T('ecNone'); return; }
+    list.forEach((e, i) => {
+      const dt = new Date(e.t * DAY_MS), mode = e.solar ? 'solar' : 'lunar';
+      let detail;
+      if (e.solar) detail = e.type === 'partial' ? T('ecMagnitude', nf(e.mag, 2)) : T('ecCentral')[e.type];
+      else detail = e.type === 'total' ? T('ecTotality', fmtDur(2 * e.semiT)) : e.type === 'partial' ? T('ecPartialPh', fmtDur(2 * e.semiP)) : T('ecPenMag', nf(e.pen, 2));
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.i = i;
+      btn.innerHTML = `${ecIcon(e)}<span><b>${T('ecNames')[mode][e.type]}</b><small>${T('aDayLabel', dt.getDate(), dt.getMonth(), dt.getFullYear())} · ≈ ${hhmm(dt)}</small><small>${detail}</small></span>`;
+      btn.addEventListener('click', () => loadEclipse(e));
+      box.appendChild(btn);
+    });
+  }
+  function markActive() {
+    const a = ecl.active && ecl.active.year === ecl.year ? ecl.list.findIndex((e) => e.k === ecl.active.k) : -1;
+    document.querySelectorAll('#ecList button, .ecmark').forEach((n) => n.classList.toggle('active', +n.dataset.i === a));
+  }
+
+  // Replay a real eclipse in the simulator, as seen from the best place on Earth.
+  function loadEclipse(e) {
+    const mode = e.solar ? 'solar' : 'lunar', dt = new Date(e.t * DAY_MS);
+    ecl.mode = mode;
+    ecl.dist = moonDist(e.t);
+    ecl.sunAU = distAU(e.t);
+    let b;
+    if (e.solar) {
+      const k = kRatio();
+      b = e.type === 'partial' ? Math.max(0, 1 + k - 2 * e.mag) : 0;
+    } else {
+      const [ru, rp] = shadowRadii();
+      b = Math.max(0, e.umb > 0 ? ru + 1 - 2 * e.umb : rp + 1 - 2 * e.pen);
+    }
+    ecl.off = Math.min(1, b / EC[mode].B);
+    ecl.active = { k: e.k, type: e.type, year: dt.getFullYear(), date: [dt.getDate(), dt.getMonth(), dt.getFullYear()] };
+    ecl.z = -1;
+    setEclPlaying(true);
+    markActive();
+    renderEcl();
+    try { $('tab-eclipses').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+  }
+  function clearActive() { ecl.active = null; ecl.sunAU = 1; markActive(); }
+  function setEclPlaying(p) {
+    ecl.playing = p;
+    const b = $('ecPlay');
+    b.textContent = p ? T('pause') : T('play');
+    b.setAttribute('aria-label', p ? T('ariaPause') : T('ariaPlay'));
+  }
+  function setEclMode(mode) {
+    ecl.mode = mode;
+    clearActive();
+    const [off, dist] = EC_PRESETS[mode][0];
+    ecl.off = off; ecl.dist = dist; ecl.z = -1;
+    setEclPlaying(true);
+    renderEcl();
+  }
+
+  $('ecSolarBtn').addEventListener('click', () => setEclMode('solar'));
+  $('ecLunarBtn').addEventListener('click', () => setEclMode('lunar'));
+  [0, 1, 2].forEach((i) => $(`ecP${i}`).addEventListener('click', () => {
+    clearActive();
+    [ecl.off, ecl.dist] = EC_PRESETS[ecl.mode][i];
+    ecl.z = -1;
+    setEclPlaying(true);
+    renderEcl();
+  }));
+  $('ecPlay').addEventListener('click', () => setEclPlaying(!ecl.playing));
+  $('ecPos').addEventListener('input', (e) => { setEclPlaying(false); ecl.z = +e.target.value; renderEcl(); });
+  $('ecOff').addEventListener('input', (e) => { clearActive(); ecl.off = +e.target.value; renderEcl(); });
+  $('ecDist').addEventListener('input', (e) => { clearActive(); ecl.dist = +e.target.value; renderEcl(); });
+  $('ecPrevY').addEventListener('click', () => { ecl.year = Math.max(1900, ecl.year - 1); renderEcl(); });
+  $('ecNextY').addEventListener('click', () => { ecl.year = Math.min(2100, ecl.year + 1); renderEcl(); });
+
+  // =====================================================================
+  // Eclipses around the Sun: the Moon's tilted orbit, seen from above
+  // =====================================================================
+  const MO = 46;                                   // drawn radius of the Moon's orbit (exaggerated)
+  const SEASON_DEG = 17;                           // Sun within this of a node ≈ eclipse season
+  const OZX = 140, OZY = 115, OZR = 100, OVS = 18;     // side view: centre, orbit half-width, px per degree of height
+  const orb = { t: Date.now() / DAY_MS, playing: state.playing, speed: 10, nodes: true, seasons: true, built: false, marksKey: '', month: -1, cache: {} };
+
+  const nodeLon = (t) => rad(125.04452 - 0.0529537648 * (t - J2000));   // Moon's mean ascending node
+  const sunNodeDeg = (t) => { const a = Math.abs(wrapPi(sunLon(t) - nodeLon(t))); return (Math.min(a, Math.PI - a) * 180) / Math.PI; };
+  const eclYear = (y) => orb.cache[y] || (orb.cache[y] = eclipsesIn(y));
+  const eclNear = (t) => { const y = new Date(t * DAY_MS).getFullYear(); return [...eclYear(y - 1), ...eclYear(y), ...eclYear(y + 1)]; };
+  function daysUntil(t, inSeason) {   // whole days until the season starts (inSeason = false) or ends (true)
+    for (let i = 1; i < 220; i++) if ((sunNodeDeg(t + i) < SEASON_DEG) !== inSeason) return i;
+    return 0;
+  }
+
+  function buildOrb() {
+    const r1 = rng(71), hs = $('eoStars');
+    for (let i = 0; i < 220; i++) el('circle', { cx: f1(r1() * 700), cy: f1(r1() * 700), r: f1(0.3 + r1() * 1.1), fill: '#fff', opacity: f1(0.15 + r1() * 0.6) }, hs);
+    const r2 = rng(73), zs = $('eoZStars');
+    for (let i = 0; i < 40; i++) el('circle', { cx: f1(r2() * 280), cy: f1(r2() * 230), r: f1(0.3 + r2() * 0.8), fill: '#fff', opacity: f1(0.15 + r2() * 0.5) }, zs);
+    const p = (a, rr) => `${f1(SCX + rr * Math.cos(a))} ${f1(SCY - rr * Math.sin(a))}`;
+    $('eoOrbitArrow').setAttribute('d', `M${p(rad(118), AU + 30)} A${AU + 30} ${AU + 30} 0 0 0 ${p(rad(138), AU + 30)}`);
+    const hm = $('eoMonths'), yr = new Date().getFullYear();
+    T('months').forEach((name, m) => {
+      const ab = earthAng(localNoon(yr, m, 1));
+      el('line', { x1: f1(SCX + (AU - 7) * Math.cos(ab)), y1: f1(SCY - (AU - 7) * Math.sin(ab)), x2: f1(SCX + (AU + 7) * Math.cos(ab)), y2: f1(SCY - (AU + 7) * Math.sin(ab)), stroke: '#4a5578', 'stroke-width': 1.5 }, hm);
+      const am = (ab + earthAng(localNoon(yr, m + 1, 1))) / 2, lr = AU - 58;
+      el('text', { class: 'omonth', 'data-m': m, x: f1(SCX + lr * Math.cos(am)), y: f1(SCY - lr * Math.sin(am)) }, hm).textContent = name;
+    });
+    // Solar eclipse zone and Earth's shadow in the side view
+    setA('eoZSolar', { x: OZX - OZR - 20, y: f1(OZY - 1.5 * OVS), height: f1(3 * OVS) });
+    setA('eoZSolarTxt', { x: OZX - OZR - 20, y: f1(OZY - 1.5 * OVS - 6) });
+    setA('eoZPen', { y: f1(OZY - 1.25 * OVS), height: f1(2.5 * OVS) });
+    setA('eoZUmb', { y: f1(OZY - 0.7 * OVS), height: f1(1.4 * OVS) });
+    setA('eoZShadowTxt', { y: f1(OZY + 1.25 * OVS + 13) });
+    orb.built = true;
+  }
+
+  // Eclipse markers just outside Earth's orbit, for the year being shown.
+  function buildOrbMarks(year) {
+    const g = $('eoMarks');
+    g.textContent = '';
+    eclYear(year).forEach((e) => {
+      const a = earthAng(e.t), dt = new Date(e.t * DAY_MS);
+      const x = SCX + AU * Math.cos(a), y = SCY - AU * Math.sin(a);
+      const c = el('circle', { class: 'ecmark', cx: f1(x), cy: f1(y), r: 6, fill: e.solar ? '#0b0f1a' : '#c0603a', stroke: e.solar ? '#ffcf5c' : '#f3eedb', 'stroke-width': e.solar ? 2.2 : 1.4 }, g);
+      el('title', {}, c).textContent = `${T('ecNames')[e.solar ? 'solar' : 'lunar'][e.type]} · ${T('aDayLabel', dt.getDate(), dt.getMonth(), dt.getFullYear())}`;
+      c.addEventListener('click', () => { setOrbPlaying(false); setOrbT(e.t); });
+      const lx = SCX + (AU + 24) * Math.cos(a), ly = SCY - (AU + 24) * Math.sin(a);
+      el('text', { x: f1(lx), y: f1(ly + 4), 'text-anchor': 'middle', fill: e.solar ? '#ffcf5c' : '#f0a080', 'font-size': 10.5, stroke: '#0e1324', 'stroke-width': 3, 'paint-order': 'stroke' }, g)
+        .textContent = `${dt.getDate()} ${T('monthShort', dt.getMonth())}`;
+    });
+    orb.marksKey = `${lang}|${year}`;
+  }
+
+  function renderOrb() {
+    if (!orb.built) buildOrb();
+    const t = orb.t, dt = new Date(t * DAY_MS), yr = dt.getFullYear(), mon = dt.getMonth(), dom = dt.getDate();
+    if (orb.marksKey !== `${lang}|${yr}`) buildOrbMarks(yr);
+    const [ex, ey] = earthPos(t), node = nodeLon(t), lamS = sunLon(t);
+
+    // --- Top view ---
+    setA('eoEarth', { transform: `translate(${f1(ex)} ${f1(ey)}) rotate(${f1(sunAngleDeg(ex, ey))})` });
+    setA('eoSunLine', { x2: f1(ex), y2: f1(ey) });
+    const on = (a, r = MO) => [ex + r * Math.cos(a), ey - r * Math.sin(a)];
+    const sp = (a) => { const [x, y] = on(a); return `${f1(x)} ${f1(y)}`; };
+    $('eoAbove').setAttribute('d', `M${sp(node)} A${MO} ${MO} 0 0 0 ${sp(node + Math.PI)}`);
+    $('eoBelow').setAttribute('d', `M${sp(node + Math.PI)} A${MO} ${MO} 0 0 0 ${sp(node + TAU)}`);
+    const [ax, ay] = on(node), [dx, dy] = on(node + Math.PI);
+    setA('eoAsc', { cx: f1(ax), cy: f1(ay) });
+    setA('eoDesc', { cx: f1(dx), cy: f1(dy) });
+    const [n1x, n1y] = on(node, 95), [n2x, n2y] = on(node + Math.PI, 95);
+    setA('eoNodeLine', { x1: f1(n1x), y1: f1(n1y), x2: f1(n2x), y2: f1(n2y) });
+    const L = AU + 8;
+    setA('eoSunNodes', { x1: f1(SCX + L * Math.cos(node)), y1: f1(SCY - L * Math.sin(node)), x2: f1(SCX - L * Math.cos(node)), y2: f1(SCY + L * Math.sin(node)) });
+    $('eoNodeLine').style.display = $('eoSunNodes').style.display = orb.nodes ? '' : 'none';
+
+    // Eclipse seasons: Earth's positions where the line of nodes points at the Sun
+    const arcs = $('eoSeasonArcs');
+    arcs.textContent = '';
+    if (orb.seasons) {
+      const w = rad(SEASON_DEG);
+      [node, node + Math.PI].forEach((c) => {
+        const p = (a) => `${f1(SCX + AU * Math.cos(a))} ${f1(SCY - AU * Math.sin(a))}`;
+        el('path', { d: `M${p(c - w)} A${AU} ${AU} 0 0 0 ${p(c + w)}` }, arcs);
+      });
+    }
+    $('eoMarks').style.display = orb.seasons ? '' : 'none';
+
+    // Moon
+    const ma = moonAng(t), [mx, my] = on(ma);
+    setA('eoMoon', { transform: `translate(${f1(mx)} ${f1(my)})` });
+    $('eoMoonLit').setAttribute('transform', `rotate(${f1(sunAngleDeg(mx, my))})`);
+    const ux = Math.cos(earthAng(t)), uy = -Math.sin(earthAng(t));
+    setA('eoEarthLabel', { x: f1(ex + ux * (MO + 24)), y: f1(ey + uy * (MO + 24) + 4) });
+
+    // Eclipse happening now?
+    const list = eclNear(t);
+    const nowE = list.find((e) => Math.abs(e.t - t) < 0.45);
+    const flash = $('eoFlash'), fl = $('eoFlashLabel');
+    if (nowE) {
+      const col = nowE.solar ? '#ffcf5c' : '#f0a080', name = T('ecNames')[nowE.solar ? 'solar' : 'lunar'][nowE.type];
+      setA('eoFlash', { cx: f1(ex), cy: f1(ey), r: MO + 10, stroke: col, opacity: 0.9 });
+      setA('eoFlashLabel', { x: SCX, y: SCY + 64, fill: col });
+      fl.textContent = name;
+    } else {
+      flash.setAttribute('opacity', 0);
+      fl.textContent = '';
+    }
+
+    // --- Side view across the Sun–Earth line (heights exaggerated) ---
+    const zx = (lam) => OZX - OZR * Math.cos(lam - lamS);
+    const zp = [];
+    for (let j = 0; j <= 72; j++) {
+      const lam = lamS + (j * TAU) / 72;
+      zp.push(`${f1(zx(lam))},${f1(OZY - 5.145 * Math.sin(lam - node) * OVS)}`);
+    }
+    $('eoZOrbit').setAttribute('points', zp.join(' '));
+    setA('eoZAsc', { cx: f1(zx(node)), cy: OZY });
+    setA('eoZDesc', { cx: f1(zx(node + Math.PI)), cy: OZY });
+    const beta = moonLat(t), th = thetaRad(t);
+    const qx = OZX - OZR * Math.cos(th), qy = OZY - beta * OVS;
+    setA('eoZMoonC', { cx: f1(qx), cy: f1(qy), fill: nowE && !nowE.solar && nowE.type !== 'penumbral' ? '#a5462a' : '#2a3045' });
+    $('eoZMoonLit').setAttribute('d', nowE && !nowE.solar && nowE.type !== 'penumbral' ? '' : halfLeft(qx, qy, 4.7));
+    $('eoZSolar').setAttribute('fill-opacity', nowE && nowE.solar ? 0.4 : 0.14);
+    $('eoZUmb').setAttribute('opacity', nowE && !nowE.solar ? 0.7 : 0.42);
+
+    // --- Panel ---
+    const nd = sunNodeDeg(t), inSeason = nd < SEASON_DEG;
+    $('eoDoy').textContent = T('aDoy', dom, mon, yr);
+    $('eoPhase').textContent = PH()[phaseIdx(t)].name;
+    $('eoBeta').textContent = `${beta >= 0 ? '↑' : '↓'} ${nf(Math.abs(beta))}°`;
+    $('eoNodeDeg').textContent = `${Math.round(nd)}°${inSeason ? ' · ' + T('eoSeasonTag') : ''}`;
+    const next = nowE || list.find((e) => e.t > t);
+    if (next) {
+      const nt = new Date(next.t * DAY_MS), days = Math.max(0, Math.round(next.t - t));
+      $('eoNext').textContent = T('ecNames')[next.solar ? 'solar' : 'lunar'][next.type];
+      $('eoWhen').textContent = T('eoWhen', T('aDoy', nt.getDate(), nt.getMonth(), nt.getFullYear()), nowE ? 0 : T('daysN', days));
+    }
+    const dayKey = Math.floor(t);
+    if (orb.dayKey !== dayKey) { orb.dayKey = dayKey; orb.dLeft = daysUntil(t, inSeason); }
+    $('eoExplain').textContent = nowE
+      ? T('eoExplainEcl')[nowE.solar ? 'solar' : 'lunar'](T('ecNames')[nowE.solar ? 'solar' : 'lunar'][nowE.type])
+      : inSeason ? T('eoExplainSeason', T('daysN', orb.dLeft)) : T('eoExplainOut', T('daysN', orb.dLeft));
+
+    // --- Controls ---
+    const di = $('eoDate');
+    if (document.activeElement !== di) di.value = isoLocal(dt);
+    if (mon !== orb.month) {
+      orb.month = mon;
+      document.querySelectorAll('.omonth').forEach((n) => n.classList.toggle('active', +n.dataset.m === mon));
+    }
+    $('eoSlider').max = yearLen(yr).toFixed(2);
+    $('eoSlider').value = (t - yearStart(yr)).toFixed(2);
+    $('eoSlider').setAttribute('aria-valuetext', T('aValue', dom, mon, PH()[phaseIdx(t)].name));
+    $('eoDayLabel').textContent = T('aDayLabel', dom, mon, yr);
+  }
+
+  function setOrbT(t) { orb.t = Math.min(T_MAX, Math.max(T_MIN, t)); renderOrb(); }
+  function setOrbPlaying(p) {
+    orb.playing = p;
+    const b = $('eoPlay');
+    b.textContent = p ? T('pause') : T('play');
+    b.setAttribute('aria-label', p ? T('ariaPause') : T('ariaPlay'));
+  }
+  function jumpEclipse(dir) {
+    const list = eclNear(orb.t);
+    const e = dir > 0 ? list.find((x) => x.t > orb.t + 0.5) : [...list].reverse().find((x) => x.t < orb.t - 0.5);
+    if (e) { setOrbPlaying(false); setOrbT(e.t); }
+  }
+  $('eoPlay').addEventListener('click', () => setOrbPlaying(!orb.playing));
+  $('eoSlider').addEventListener('input', (e) => { setOrbPlaying(false); setOrbT(yearStart(new Date(orb.t * DAY_MS).getFullYear()) + +e.target.value); });
+  $('eoDate').addEventListener('change', (e) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.target.value);
+    if (!m) return;
+    setOrbPlaying(false);
+    setOrbT(localNoon(+m[1], +m[2] - 1, +m[3]));
+  });
+  $('eoToday').addEventListener('click', () => { setOrbPlaying(false); setOrbT(Date.now() / DAY_MS); });
+  $('eoPrev').addEventListener('click', () => jumpEclipse(-1));
+  $('eoNext2').addEventListener('click', () => jumpEclipse(1));
+  $('eoHalf').addEventListener('click', () => { setOrbPlaying(false); setOrbT(orb.t + 173.31); });
+  $('eoSpeed').addEventListener('change', (e) => { orb.speed = +e.target.value; });
+  $('eoNodesChk').addEventListener('change', (e) => { orb.nodes = e.target.checked; renderOrb(); });
+  $('eoSeasonsChk').addEventListener('change', (e) => { orb.seasons = e.target.checked; renderOrb(); });
+
   // ---------- Tabs ----------
   let activeTab = 'phases';
-  const TABS = ['phases', 'advanced', 'seasons'];
+  const TABS = ['phases', 'advanced', 'seasons', 'eclipses', 'orbits'];
   // The page header describes the Moon, except on the Seasons tab.
   function setHeader() {
-    const s = activeTab === 'seasons', dict = lang === 'pl' ? STATIC_PL : STATIC_EN;
-    [['hTitle', s ? 'h1S' : 'h1'], ['hIntro', s ? 'introS' : 'intro']].forEach(([id, k]) => {
+    const dict = lang === 'pl' ? STATIC_PL : STATIC_EN;
+    const [hk, ik] = { seasons: ['h1S', 'introS'], eclipses: ['h1E', 'introE'], orbits: ['h1O', 'introO'] }[activeTab] || ['h1', 'intro'];
+    [['hTitle', hk], ['hIntro', ik]].forEach(([id, k]) => {
       const n = $(id);
       n.dataset.i18n = k;
       n.textContent = dict[k];
@@ -1765,12 +2863,18 @@
       $(`tab-${n}`).hidden = !on;
       if (on && focus) btn.focus();
     });
+    const tabs = document.querySelector('.tabs'), tb = $(`tabBtn-${name}`);   // keep the chosen tab visible in a scrolling tab strip
+    if (tb.offsetLeft < tabs.scrollLeft || tb.offsetLeft + tb.offsetWidth > tabs.scrollLeft + tabs.clientWidth) tabs.scrollLeft = tb.offsetLeft - 16;
     try { history.replaceState(null, '', name !== 'phases' ? `#${name}` : location.pathname + location.search); } catch (_) {}
     setHeader();
     if (name === 'advanced') {
       renderAdv();
     } else if (name === 'seasons') {
       renderSea();
+    } else if (name === 'eclipses') {
+      renderEcl();
+    } else if (name === 'orbits') {
+      renderOrb();
     } else {
       render();
     }
@@ -1795,11 +2899,15 @@
       e.preventDefault();
       if (tab === 'advanced') setAdvPlaying(!adv.playing);
       else if (tab === 'seasons') setSeaPlaying(!sea.playing);
+      else if (tab === 'eclipses') setEclPlaying(!ecl.playing);
+      else if (tab === 'orbits') setOrbPlaying(!orb.playing);
       else setPlaying(!state.playing);
     } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       const step = e.key === 'ArrowRight' ? 1 : -1;
       if (tab === 'advanced') { setAdvPlaying(false); setAdvT(adv.t + step); }
       else if (tab === 'seasons') { setSeaPlaying(false); setSeaT(sea.t + step); }
+      else if (tab === 'orbits') { setOrbPlaying(false); setOrbT(orb.t + step); }
+      else if (tab === 'eclipses') { setEclPlaying(false); ecl.z = Math.max(-1, Math.min(1, ecl.z + step * 0.05)); renderEcl(); }
       else { setPlaying(false); setDay(state.day + step); }
     }
   });
@@ -1816,6 +2924,14 @@
         renderAdv();
       } else if (activeTab === 'seasons' && sea.playing) {
         setSeaT(sea.t + dt * sea.speed);
+      } else if (activeTab === 'eclipses' && ecl.playing) {
+        ecl.z += dt * 0.18;
+        if (ecl.z > 1) ecl.z = -1;
+        renderEcl();
+      } else if (activeTab === 'orbits' && orb.playing) {
+        orb.t += dt * orb.speed;
+        if (orb.t > T_MAX) orb.t = T_MIN;
+        renderOrb();
       }
     }
     last = ts;
@@ -1839,14 +2955,18 @@
     });
     document.querySelectorAll('.flag').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     buildLocalized();
-    document.querySelectorAll('.hmonth').forEach((n) => { n.textContent = T('months')[+n.dataset.m]; });
+    document.querySelectorAll('.hmonth, .omonth').forEach((n) => { n.textContent = T('months')[+n.dataset.m]; });
     state.k = -1;
     adv.month = -1;
     setPlaying(state.playing);
     setAdvPlaying(adv.playing);
     setSeaPlaying(sea.playing);
+    setEclPlaying(ecl.playing);
+    setOrbPlaying(orb.playing);
     setHeader();
     if (activeTab === 'seasons') renderSea();
+    if (activeTab === 'eclipses') renderEcl();
+    if (activeTab === 'orbits') renderOrb();
     $('viewTitle').textContent = T('viewTitle', state.south);
     render();
     setScale(adv.X);
@@ -1860,6 +2980,8 @@
   applyLang(initLang);
   if (location.hash === '#advanced') selectTab('advanced');
   else if (location.hash === '#seasons') selectTab('seasons');
+  else if (location.hash === '#eclipses') selectTab('eclipses');
+  else if (location.hash === '#orbits') selectTab('orbits');
   requestAnimationFrame(tick);
 })();
 </script>

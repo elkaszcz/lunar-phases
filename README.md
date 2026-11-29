@@ -24,14 +24,27 @@ An interactive, single-page explanation of the lunar cycle: why the Moon has pha
 - The season in each hemisphere, plus day length, noon Sun height, average sunlight (W/m²), the latitude where the Sun is overhead, and the Earth–Sun distance.
 - Day length through the year for the chosen latitude and the opposite one. Click or drag on the chart to pick a date.
 - A beam diagram showing how a low Sun spreads the same sunlight over more ground.
-- Latitude slider, play/pause, and buttons that jump to the equinoxes and solstices of the current year.
+- Latitude slider, play/pause, speed (1 to 40 days per second), and buttons that jump to the equinoxes and solstices of the current year.
+
+### Eclipses tab
+- A side view of the Sun, Moon and Earth with the umbra, penumbra and antumbra, next to what the eclipse looks like from Earth: the Moon crossing the Sun (with the corona during totality), or the Moon crossing Earth's shadow and turning red.
+- Switch between solar and lunar eclipses, use the presets (total, annular, partial, penumbral), or set the miss distance and the Moon's distance yourself. The Sun's and Moon's apparent sizes and Earth's shadow are to scale.
+- An eclipse-season chart for any year from 1900 to 2100. It plots the Moon's angle above or below Earth's orbital plane, with new and full Moons, eclipses and the shaded eclipse seasons.
+- A list of that year's eclipses with type, local time, magnitude or duration, computed with Meeus's eclipse algorithm (ch. 54). Click one to replay it in the simulator.
+
+### Eclipses around the Sun tab (advanced)
+- The "Around the Sun" top view, with eclipses added. The Moon's orbit around Earth is drawn solid where it is above Earth's orbital plane and dashed where it is below. The line of nodes, where the two orbits cross, keeps almost the same direction all year.
+- Eclipse seasons are shaded on Earth's orbit, where the line of nodes points at the Sun, and the year's real eclipses are marked there. Earth gets a ring and the eclipse is named while one is happening.
+- A side view across the Sun–Earth line, with heights exaggerated ×11. It shows the Moon's tilted orbit, the nodes, the solar eclipse zone and Earth's shadow, so you can see whether a new or full Moon will hit or miss.
+- The date, Moon phase, the Moon's height above or below the plane, how far the Sun is from the nearest node, and the next eclipse.
+- Play/pause, speed, a date picker, *Today*, *Previous/Next eclipse* and *+173.3 days* (to the next eclipse season).
 
 ### Languages
 English and Polish. Switch with the flags in the top-right corner. The choice is remembered.
 
 ## Accuracy
 
-Positions on the *Around the Sun* tab use the low-precision formulas from Jean Meeus, *Astronomical Algorithms* (ch. 25 and 48). Phase timing is accurate to within about an hour. Sizes and distances in the drawings are not to scale, as noted on the page.
+Positions on the *Around the Sun* tab use the low-precision formulas from Jean Meeus, *Astronomical Algorithms* (ch. 25 and 48). Phase timing is accurate to within about an hour. Eclipses on the *Eclipses* tab use Meeus ch. 54, and times of greatest eclipse are good to a few minutes. Very faint penumbral lunar eclipses right at the threshold can be missed. Sizes and distances in the drawings are not to scale, as noted on the page.
 
 ## Running locally
 
