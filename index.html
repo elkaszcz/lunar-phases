@@ -143,6 +143,32 @@
   .date-pick { display: inline-flex; align-items: center; gap: 10px; }
   input[type=date] { font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; color-scheme: dark; }
 
+  /* Seasons view */
+  #seOrbit, #seChart { width: 100%; height: auto; display: block; }
+  #seChart { cursor: pointer; touch-action: pan-y; }
+  #seSide { width: 100%; max-width: 300px; height: auto; display: block; margin: 0 auto; }
+  #seBeam { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; }
+  .col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .beam-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 24px; align-items: center; }
+  @media (max-width: 720px) { .beam-card { grid-template-columns: 1fr; } }
+  .sekey { fill: var(--muted); font-size: 13px; }
+  .sekey.d { fill: #6f7899; font-size: 11.5px; }
+  .sekey.active { fill: var(--text); font-weight: 700; }
+  #sePlay { min-width: 96px; font-weight: 600; }
+  #seDayLabel, #seLatLabel { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+  #seDayLabel { min-width: 10.5em; }
+  #seLatLabel { min-width: 4.2em; }
+  .ln.axis { border-color: #e9ecf6; }
+  .ln.eq { border-color: #cfe9ff; }
+  .ln.lat { border-color: var(--sun); border-top-width: 3px; }
+  .ln.other { border-color: var(--sky); border-top-style: dashed; }
+  .ln.trop { border-color: var(--sun); border-top-style: dashed; }
+  .ln.ref { border-color: #8892b0; border-top-style: dashed; }
+  .sw.day { background: #3d8fe0; }
+  .sw.sub { width: 10px; height: 10px; background: var(--sun); }
+  .sw.noon { width: 10px; height: 10px; background: #fff; border: 2px solid var(--sky); }
+  .sw.beam { background: rgba(255, 207, 92, .45); border-radius: 3px; }
+
   @media (max-width: 920px) {
     .stage { grid-template-columns: 1fr; }
     .ideas { grid-template-columns: 1fr 1fr; }
@@ -151,6 +177,12 @@
     .strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .ideas { grid-template-columns: 1fr; }
     .olabel text { font-size: 15px; }
+    .tabs { gap: 0; }
+    .tabs button { padding: 9px 9px; font-size: .9rem; }
+    .tabs .badge { font-size: .58rem; padding: 1px 4px; margin-left: 4px; }
+  }
+  @media (max-width: 420px) {
+    .tabs .badge { display: none; }
   }
 </style>
 </head>
@@ -158,8 +190,8 @@
 <div class="wrap">
   <header class="top">
     <div>
-    <h1 data-i18n="h1">Why the Moon Has Phases</h1>
-    <p data-i18n="intro">The Sun always lights exactly half of the Moon. As the Moon circles Earth every 29.5 days, we see a changing share of that sunlit half. Press play, drag the slider or click a phase to see how the Sun, Earth and Moon line up.</p>
+    <h1 id="hTitle" data-i18n="h1">Why the Moon Has Phases</h1>
+    <p id="hIntro" data-i18n="intro">The Sun always lights exactly half of the Moon. As the Moon circles Earth every 29.5 days, we see a changing share of that sunlit half. Press play, drag the slider or click a phase to see how the Sun, Earth and Moon line up.</p>
     </div>
     <div class="lang" role="group" aria-label="Language" data-i18n-aria="langAria">
       <button type="button" class="flag" data-lang="en" aria-pressed="true" aria-label="English" title="English">
@@ -174,6 +206,7 @@
   <nav class="tabs" role="tablist" aria-label="Views" data-i18n-aria="ariaTabs">
     <button type="button" role="tab" id="tabBtn-phases" aria-controls="tab-phases" aria-selected="true"><span data-i18n="tabPhases">Phases</span></button>
     <button type="button" role="tab" id="tabBtn-advanced" aria-controls="tab-advanced" aria-selected="false" tabindex="-1"><span data-i18n="tabAdv">Around the Sun</span><span class="badge" data-i18n="badge">Advanced</span></button>
+    <button type="button" role="tab" id="tabBtn-seasons" aria-controls="tab-seasons" aria-selected="false" tabindex="-1"><span data-i18n="tabSeasons">Seasons</span></button>
   </nav>
 
   <div id="tab-phases" role="tabpanel" aria-labelledby="tabBtn-phases">
@@ -504,6 +537,180 @@
     </section>
   </div>
 
+  <div id="tab-seasons" role="tabpanel" aria-labelledby="tabBtn-seasons" hidden>
+    <div class="stage">
+      <div class="col">
+      <div class="card">
+        <p class="card-title" data-i18n="seOrbitTitle">Earth's orbit, seen from slightly above</p>
+        <svg id="seOrbit" viewBox="0 0 780 480" role="img" aria-label="Earth orbiting the Sun with its tilted axis always pointing the same way" data-i18n-aria="ariaSeOrbit">
+          <defs>
+            <radialGradient id="seSunGlow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#fff6d0"/>
+              <stop offset="0.3" stop-color="#ffd36b" stop-opacity=".9"/>
+              <stop offset="0.6" stop-color="#ffaa3c" stop-opacity=".22"/>
+              <stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/>
+            </radialGradient>
+            <marker id="seOArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 0 L10 5 L0 10 z" fill="#8892b0"/>
+            </marker>
+          </defs>
+          <g id="seStars"></g>
+          <text x="16" y="26" fill="#8892b0" font-size="13" data-i18n="seCaption">Earth's axis is tilted 23.4° and keeps pointing the same way all year</text>
+          <circle cx="390" cy="240" r="120" fill="url(#seSunGlow)"/>
+          <ellipse cx="390" cy="240" rx="300" ry="102.6" fill="none" stroke="#3a4468" stroke-width="1.5" stroke-dasharray="4 6"/>
+          <path id="seOrbitArrow" fill="none" stroke="#8892b0" stroke-width="1.5" marker-end="url(#seOArr)"/>
+          <line id="seSunLine" x1="390" y1="240" x2="390" y2="240" stroke="#ffcf5c" stroke-width="1.2" stroke-dasharray="3 5" opacity=".6"/>
+          <circle cx="390" cy="240" r="40" fill="#fff1bf"/>
+          <text x="390" y="244" fill="#6b4a00" font-size="12" font-weight="700" text-anchor="middle" data-i18n="sun">SUN</text>
+          <g id="seKeys"></g>
+          <g id="seEarth"></g>
+        </svg>
+        <div class="legend">
+          <span><i class="ln axis"></i><span data-i18n="legAxis">Earth's axis (points toward Polaris)</span></span>
+          <span><i class="sw day"></i><span data-i18n="legDay">Day side</span></span>
+          <span><i class="ln eq"></i><span data-i18n="legEq">Equator</span></span>
+          <span data-i18n="legDist">Not to scale · closest to the Sun ≈ 3 Jan (147 million km), farthest ≈ 4 Jul (152 million km)</span>
+        </div>
+      </div>
+      <div class="card">
+        <p class="card-title" id="seChartTitle">Day length through the year at 52° N</p>
+        <svg id="seChart" viewBox="0 0 700 260" role="img" aria-label="Chart of day length through the year" data-i18n-aria="ariaChart">
+          <g id="seChartGrid"></g>
+          <polyline id="seCurve2" fill="none" stroke="#5cc8ff" stroke-width="2" stroke-dasharray="5 5" opacity=".7"/>
+          <polyline id="seCurve" fill="none" stroke="#ffcf5c" stroke-width="2.5" stroke-linejoin="round"/>
+          <line id="seNow" stroke="#e9ecf6" stroke-width="1" opacity=".6"/>
+          <circle id="seNowDot" r="5" fill="#ffcf5c" stroke="#0e1324" stroke-width="2"/>
+        </svg>
+        <div class="legend">
+          <span><i class="ln lat"></i><span id="seLeg1">52° N</span></span>
+          <span><i class="ln other"></i><span id="seLeg2">52° S (other hemisphere)</span></span>
+          <span data-i18n="chartHint">Click or drag on the chart to pick a date</span>
+        </div>
+      </div>
+      </div>
+
+      <div class="card view">
+        <div>
+          <p class="card-title" data-i18n="seSideTitle">Side view: how sunlight meets Earth</p>
+          <svg id="seSide" viewBox="0 0 300 270" role="img" aria-label="Earth seen from the side with sunlight from the left and the chosen latitude highlighted" data-i18n-aria="ariaSeSide">
+            <defs>
+              <marker id="seArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0 L10 5 L0 10 z" fill="#ffcf5c"/>
+              </marker>
+            </defs>
+            <g id="seSideStars"></g>
+            <text x="6" y="13" fill="#ffcf5c" font-size="11" data-i18n="sunlight">sunlight →</text>
+            <g id="seRays" stroke="#ffcf5c" stroke-width="2" stroke-linecap="round" opacity=".85"></g>
+            <circle cx="165" cy="135" r="95" fill="#13284d" stroke="#3a5a8a" stroke-width=".8"/>
+            <path d="M165 40 A95 95 0 0 0 165 230 Z" fill="#3d8fe0" opacity=".9"/>
+            <line x1="165" y1="34" x2="165" y2="236" stroke="#8892b0" stroke-width="1" stroke-dasharray="2 4" opacity=".6"/>
+            <g id="seGlobe" transform="translate(165 135)">
+              <g id="seChords"></g>
+              <line x1="0" y1="-110" x2="0" y2="110" stroke="#e9ecf6" stroke-width="2" stroke-linecap="round"/>
+              <text x="0" y="-115" fill="#e9ecf6" font-size="11" font-weight="700" text-anchor="middle">N</text>
+              <text x="0" y="123" fill="#e9ecf6" font-size="11" font-weight="700" text-anchor="middle">S</text>
+              <line id="seLatNight" stroke="#6f7899" stroke-width="3.5" stroke-linecap="round"/>
+              <line id="seLatDay" stroke="#ffcf5c" stroke-width="3.5" stroke-linecap="round"/>
+              <line id="seNoonTan" stroke="#5cc8ff" stroke-width="2" stroke-linecap="round"/>
+              <circle id="seNoonDot" r="4.5" fill="#fff" stroke="#5cc8ff" stroke-width="2"/>
+            </g>
+            <circle cx="70" cy="135" r="5" fill="#ffcf5c" stroke="#0e1324" stroke-width="1.5"/>
+            <text x="6" y="264" fill="#8892b0" font-size="11" data-i18n="seDayTxt">day side</text>
+            <text x="294" y="264" fill="#8892b0" font-size="11" text-anchor="end" data-i18n="seNightTxt">night side</text>
+          </svg>
+          <div class="zlegend">
+            <span><i class="ln lat"></i><span data-i18n="legLat">Chosen latitude: yellow = day, grey = night</span></span>
+            <span><i class="ln trop"></i><span data-i18n="legCircles">Dashed: tropics (23.4°) and polar circles (66.6°)</span></span>
+            <span><i class="sw sub"></i><span data-i18n="legSub">Sun directly overhead</span></span>
+            <span><i class="sw noon"></i><span data-i18n="legNoon">You at noon (blue line = your horizon)</span></span>
+          </div>
+          <p class="phase-name" id="seSeason">Autumn</p>
+          <p class="phase-sub" id="seSeasonSub"></p>
+        </div>
+        <div class="stats">
+          <div class="stat"><small data-i18n="stDate">Date</small><b id="seDate">—</b></div>
+          <div class="stat"><small data-i18n="stOver">Sun overhead at</small><b id="seOver">—</b></div>
+          <div class="stat"><small data-i18n="stLen">Day length</small><b id="seLen">—</b></div>
+          <div class="stat"><small data-i18n="stNoon">Noon Sun height</small><b id="seNoon">—</b></div>
+          <div class="stat"><small data-i18n="stInsol">Sunlight, 24 h average</small><b id="seInsol">—</b></div>
+          <div class="stat"><small data-i18n="stDist">Distance to Sun</small><b id="seDist">—</b></div>
+        </div>
+        <p class="explain" id="seExplain"></p>
+      </div>
+    </div>
+
+    <div class="controls card">
+      <div class="row">
+        <button id="sePlay" type="button" aria-label="Pause animation">❚❚ Pause</button>
+        <div class="slider-wrap">
+          <input id="seSlider" type="range" min="0" max="365" step="0.05" value="0" aria-label="Date in the year" data-i18n-aria="ariaASlider">
+          <span id="seDayLabel">1 January</span>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" id="seJ0" data-i18n="jMar">March equinox</button>
+        <button type="button" id="seJ1" data-i18n="jJun">June solstice</button>
+        <button type="button" id="seJ2" data-i18n="jSep">September equinox</button>
+        <button type="button" id="seJ3" data-i18n="jDec">December solstice</button>
+        <button type="button" id="seToday" data-i18n="today">Today</button>
+      </div>
+      <div class="row">
+        <label class="muted"><span data-i18n="speed">Speed</span>
+          <select id="seSpeed">
+            <option value="5" data-i18n="sp5">5 days / sec</option>
+            <option value="10" selected data-i18n="sp10">10 days / sec</option>
+            <option value="20" data-i18n="sp20">20 days / sec</option>
+            <option value="40" data-i18n="sp40">40 days / sec</option>
+          </select>
+        </label>
+        <div class="slider-wrap" style="flex-basis:280px">
+          <span class="muted" data-i18n="latitude">Latitude</span>
+          <input id="seLat" type="range" min="-90" max="90" step="1" value="52" aria-label="Latitude" data-i18n-aria="ariaLat">
+          <span id="seLatLabel">52° N</span>
+        </div>
+      </div>
+      <p class="note" style="margin:0" data-i18n="seNote">Seasons here are astronomical: they begin at the equinoxes and solstices. Dates are for the current year. Day length is for the Sun's centre without refraction (real days are a few minutes longer). Sunlight is measured above the atmosphere.</p>
+    </div>
+
+    <section>
+      <div class="card beam-card">
+          <div>
+            <p class="card-title" data-i18n="seBeamTitle">Same sunlight, different area</p>
+            <svg id="seBeam" viewBox="0 0 300 170" role="img" aria-label="A beam of sunlight hitting the ground at the noon Sun angle" data-i18n-aria="ariaBeam">
+              <rect x="133" y="4" width="34" height="136" fill="none" stroke="#8892b0" stroke-dasharray="4 4" opacity=".6"/>
+              <rect x="0" y="140" width="300" height="30" fill="#16241d"/>
+              <line x1="0" y1="140" x2="300" y2="140" stroke="#3a5a4a" stroke-width="1.5"/>
+              <line x1="133" y1="150" x2="167" y2="150" stroke="#8892b0" stroke-width="2" stroke-dasharray="3 3"/>
+              <g id="seBeamG">
+                <polygon id="seBeamPoly" fill="#ffcf5c" opacity=".3"/>
+                <line id="seFoot" y1="140" y2="140" stroke="#ffcf5c" stroke-width="4" stroke-linecap="round"/>
+                <path id="seArc" fill="none" stroke="#e9ecf6" stroke-width="1.2"/>
+                <text id="seAltTxt" fill="#e9ecf6" font-size="12" text-anchor="middle" stroke="#0e1324" stroke-width="3" paint-order="stroke"></text>
+              </g>
+            </svg>
+            <div class="zlegend">
+              <span><i class="sw beam"></i><span data-i18n="legBeam">Sunlight at noon on this date</span></span>
+              <span><i class="ln ref"></i><span data-i18n="legRef">The same beam with the Sun overhead</span></span>
+            </div>
+          </div>
+          <p class="explain" id="seBeamNote"></p>
+      </div>
+      <p class="muted" style="font-size:.85rem;margin-top:8px" data-i18n="lagNote">The warmest weeks usually come a month or more after the longest day: land and especially oceans take time to warm up (seasonal lag).</p>
+    </section>
+
+    <section>
+      <h2 data-i18n="ideasTitle">Key ideas</h2>
+      <div class="ideas">
+        <div class="card idea"><h3><span class="n">1</span><span data-i18n="s1t">It's the tilt</span></h3><p data-i18n="s1p">Earth's spin axis is tilted 23.4° from upright relative to its orbit. For half of the year the Northern Hemisphere leans toward the Sun, and for the other half the Southern Hemisphere does.</p></div>
+        <div class="card idea"><h3><span class="n">2</span><span data-i18n="s2t">The axis doesn't swing</span></h3><p data-i18n="s2p">All year the axis points at the same spot in the sky, near Polaris, the North Star. What changes is where Earth is on its orbit, and so which hemisphere happens to lean toward the Sun.</p></div>
+        <div class="card idea"><h3><span class="n">3</span><span data-i18n="s3t">Higher Sun, stronger light</span></h3><p data-i18n="s3p">A high Sun puts a beam of sunlight onto a small patch of ground. A low Sun spreads the same beam over a much larger area, and the light also passes through more air, so each square metre gets less energy.</p></div>
+        <div class="card idea"><h3><span class="n">4</span><span data-i18n="s4t">Longer days</span></h3><p data-i18n="s4p">The hemisphere leaning toward the Sun also gets longer days: more hours to warm up, fewer to cool down. Beyond the polar circles (66.6°) the Sun can stay up for 24 hours, or not rise at all.</p></div>
+        <div class="card idea"><h3><span class="n">5</span><span data-i18n="s5t">Not the distance</span></h3><p data-i18n="s5p">Earth's orbit is almost a circle. We are closest to the Sun in early January, in the middle of northern winter. The 3% change in distance changes sunlight by only about 7%, much less than the tilt does.</p></div>
+        <div class="card idea"><h3><span class="n">6</span><span data-i18n="s6t">Opposite seasons</span></h3><p data-i18n="s6p">When it's summer in Europe, it's winter in Australia and Argentina. Near the equator the noon Sun is always high and days are always about 12 hours long, so there are hardly any warm and cold seasons; many places have wet and dry seasons instead.</p></div>
+      </div>
+    </section>
+  </div>
+
   <footer data-i18n="footer">
     Scale note: in reality the Moon is about 30 Earth-diameters away and the Sun is ~390 times farther still, so sunlight arrives in effectively parallel rays, as drawn here.
   </footer>
@@ -583,6 +790,11 @@
   const STATIC_EN = {};
   document.querySelectorAll('[data-i18n]').forEach((n) => { STATIC_EN[n.dataset.i18n] = n.textContent; });
   document.querySelectorAll('[data-i18n-aria]').forEach((n) => { STATIC_EN[n.dataset.i18nAria] = n.getAttribute('aria-label'); });
+  // Header text for the Seasons tab (not in the HTML, which shows the Moon header).
+  Object.assign(STATIC_EN, {
+    h1S: 'Why Earth Has Seasons',
+    introS: 'Earth’s spin axis is tilted 23.4° and keeps pointing the same way in space as Earth circles the Sun. So for part of the year each hemisphere leans toward the Sun, getting higher, stronger sunlight and longer days. Press play, drag the slider or pick a latitude to see how.',
+  });
 
   const STATIC_PL = {
     h1: 'Skąd się biorą fazy Księżyca',
@@ -627,6 +839,35 @@
     a4t: 'Wszystko kręci się w tę samą stronę', a4p: 'Patrząc znad bieguna północnego: Ziemia okrąża Słońce, Ziemia obraca się wokół osi i Księżyc okrąża Ziemię – wszystko przeciwnie do ruchu wskazówek zegara. Dlatego Księżyc z nocy na noc przesuwa się na niebie na wschód.',
     a5t: 'Te same fazy, nowy widok', a5p: 'Zbliżenie opiera się na tej samej zasadzie co zakładka Fazy: Słońce oświetla połowę Księżyca. Tutaj widać też, że kierunek do Słońca powoli się obraca, gdy Ziemia wędruje po orbicie, a fazy podążają za tym kierunkiem, a nie za gwiazdami.',
     a6t: 'Nie w skali', a6p: 'W prawdziwej skali Ziemia byłaby tu punkcikiem o szerokości 0,02 px, a orbita Księżyca miałaby mniej niż piksel. Ustaw odległość Księżyca na ×1, aby zobaczyć, jak blisko drogi Ziemi naprawdę biegnie Księżyc.',
+    tabSeasons: 'Pory roku',
+    h1S: 'Skąd się biorą pory roku',
+    introS: 'Oś obrotu Ziemi jest nachylona o 23,4° i podczas wędrówki wokół Słońca wciąż wskazuje ten sam kierunek w przestrzeni. Dlatego przez część roku każda półkula jest zwrócona ku Słońcu: dostaje wyżej padające, mocniejsze światło i ma dłuższe dni. Naciśnij Start, przesuń suwak albo wybierz szerokość geograficzną, aby to zobaczyć.',
+    seOrbitTitle: 'Orbita Ziemi widziana lekko z góry',
+    ariaSeOrbit: 'Ziemia krążąca wokół Słońca; jej nachylona oś zawsze wskazuje ten sam kierunek',
+    seCaption: 'Oś Ziemi jest nachylona o 23,4° i przez cały rok wskazuje ten sam kierunek',
+    legAxis: 'Oś Ziemi (wskazuje Gwiazdę Polarną)', legDay: 'Strona dzienna', legEq: 'Równik',
+    legDist: 'Nie w skali · najbliżej Słońca ok. 3 stycznia (147 mln km), najdalej ok. 4 lipca (152 mln km)',
+    seSideTitle: 'Widok z boku: jak światło pada na Ziemię',
+    ariaSeSide: 'Ziemia widziana z boku, światło słoneczne pada z lewej, zaznaczona wybrana szerokość geograficzna',
+    seDayTxt: 'strona dzienna', seNightTxt: 'strona nocna',
+    legLat: 'Wybrana szerokość: żółty = dzień, szary = noc',
+    legCircles: 'Przerywane: zwrotniki (23,4°) i koła podbiegunowe (66,6°)',
+    legSub: 'Słońce w zenicie', legNoon: 'Ty w południe (niebieska linia = Twój horyzont)',
+    stOver: 'Słońce w zenicie nad', stLen: 'Długość dnia', stNoon: 'Słońce w południe', stInsol: 'Światło, średnia dobowa', stDist: 'Odległość od Słońca',
+    jMar: 'Równonoc marcowa', jJun: 'Przesilenie czerwcowe', jSep: 'Równonoc wrześniowa', jDec: 'Przesilenie grudniowe',
+    latitude: 'Szerokość geogr.', ariaLat: 'Szerokość geograficzna',
+    seNote: 'Pory roku są tu astronomiczne: zaczynają się w dniu równonocy lub przesilenia. Daty dotyczą bieżącego roku. Długość dnia liczona jest dla środka tarczy Słońca, bez refrakcji (w rzeczywistości dzień jest o kilka minut dłuższy). Ilość światła mierzona jest nad atmosferą.',
+    ariaChart: 'Wykres długości dnia w ciągu roku', chartHint: 'Kliknij lub przeciągnij po wykresie, aby wybrać datę',
+    seBeamTitle: 'To samo światło, różna powierzchnia',
+    ariaBeam: 'Wiązka światła słonecznego padająca na ziemię pod kątem, pod jakim Słońce świeci w południe',
+    legBeam: 'Światło w południe tego dnia', legRef: 'Ta sama wiązka przy Słońcu w zenicie',
+    lagNote: 'Najcieplejsze tygodnie przychodzą zwykle miesiąc lub więcej po najdłuższym dniu, bo ląd, a zwłaszcza oceany, potrzebują czasu, by się nagrzać (opóźnienie sezonowe).',
+    s1t: 'Chodzi o nachylenie', s1p: 'Oś obrotu Ziemi jest odchylona o 23,4° od prostopadłej do płaszczyzny orbity. Przez pół roku ku Słońcu nachylona jest półkula północna, a przez drugie pół – południowa.',
+    s2t: 'Oś się nie przechyla', s2p: 'Przez cały rok oś wskazuje ten sam punkt na niebie, w pobliżu Gwiazdy Polarnej. Zmienia się tylko położenie Ziemi na orbicie, a więc to, która półkula jest akurat zwrócona ku Słońcu.',
+    s3t: 'Wyżej Słońce, mocniejsze światło', s3p: 'Gdy Słońce jest wysoko, wiązka światła pada na niewielki skrawek ziemi. Gdy jest nisko, ta sama wiązka rozkłada się na znacznie większej powierzchni i przechodzi przez grubszą warstwę powietrza, więc każdy metr kwadratowy dostaje mniej energii.',
+    s4t: 'Dłuższe dni', s4p: 'Półkula nachylona ku Słońcu ma też dłuższe dni: więcej godzin na nagrzewanie, mniej na stygnięcie. Za kołami podbiegunowymi (66,6°) Słońce może nie zachodzić przez całą dobę albo w ogóle nie wschodzić.',
+    s5t: 'To nie odległość', s5p: 'Orbita Ziemi jest prawie okręgiem. Najbliżej Słońca jesteśmy na początku stycznia, w środku zimy na półkuli północnej. Odległość zmienia się o 3%, a ilość światła tylko o ok. 7% – dużo mniej niż za sprawą nachylenia osi.',
+    s6t: 'Odwrotne pory roku', s6p: 'Gdy w Europie jest lato, w Australii i Argentynie trwa zima. W pobliżu równika Słońce w południe zawsze stoi wysoko, a dzień zawsze trwa około 12 godzin, więc pory ciepłe i chłodne prawie się tam nie różnią; w wielu miejscach są za to pory deszczowe i suche.',
     footer: 'Uwaga o skali: w rzeczywistości Księżyc jest oddalony o ok. 30 średnic Ziemi, a Słońce jest jeszcze ok. 390 razy dalej, więc światło słoneczne dociera w praktycznie równoległych promieniach, tak jak na rysunku.',
   };
 
@@ -658,6 +899,29 @@
       noteTrue: 'True scale: the Moon’s orbit is less than a pixel wide here, so the Moon’s path sits right on top of Earth’s.',
       noteLoops: (x, l) => `At ×${x} the Moon’s path makes loops. That only happens because the distance is exaggerated more than ~${l}×. The real path never loops.`,
       noteWiggle: (x) => `At ×${x} the Moon’s path only wiggles and always bends toward the Sun, as the real one does.`,
+      seasons: ['Spring', 'Summer', 'Autumn', 'Winter'],
+      seasonSub: (south, lat, other) => `${south ? 'Southern' : 'Northern'} Hemisphere, ${lat} · ${south ? 'north' : 'south'}: ${other.toLowerCase()}`,
+      keyNames: ['March equinox', 'June solstice', 'September equinox', 'December solstice'],
+      sDate: (dom, m) => `${dom} ${MONTHS_EN[m]}`,
+      monthShort: (m) => MONTHS_EN[m].slice(0, 3),
+      hm: (h, m) => `${h} h ${m} min`, polarDay: '24 h · polar day', polarNight: '0 h · polar night',
+      below: 'below horizon',
+      mkm: (v) => `${v} million km`,
+      chartTitle: (lat) => `Day length through the year at ${lat}`,
+      chartOther: (lat) => `${lat} (other hemisphere)`,
+      beamNote: (alt, f) => `At noon the Sun is ${alt}° above the horizon, so the same beam of sunlight covers ${f}× the area it would with the Sun straight overhead. Each square metre gets that much less energy.`,
+      beamOverhead: 'At noon the Sun is straight overhead: the beam falls on the smallest possible area, so sunlight is as strong as it gets.',
+      beamNone: 'Polar night: at this latitude the Sun does not rise on this date.',
+      seExplain: [
+        'March equinox: the Sun is directly over the equator. Earth’s axis leans sideways relative to the Sun, neither toward it nor away, so both hemispheres get equal light and day and night last about 12 hours everywhere. Spring starts in the north, autumn in the south.',
+        'Earth moves on, but its axis keeps pointing the same way in space, so the Northern Hemisphere leans more and more toward the Sun. In the north the noon Sun climbs higher and days grow longer; in the south they shorten.',
+        'June solstice: the North Pole leans the full 23.4° toward the Sun. The Sun is overhead at the Tropic of Cancer (23.4° N), north of the Arctic Circle it never sets, and Antarctica is in polar night. Longest day in the north, shortest in the south.',
+        'The axis still points the same way, but as Earth travels around the Sun the north’s lean toward the Sun shrinks. Northern days get shorter and the noon Sun lower; southern days lengthen. Yet the north is at its warmest now: land and sea have only just caught up with the strong summer sunlight.',
+        'September equinox: the Sun is back over the equator, and day and night are again about 12 hours everywhere. Autumn starts in the north, spring in the south.',
+        'Now the Southern Hemisphere leans more and more toward the Sun. The Sun climbs higher over the south and its days grow longer, while northern days shorten and the noon Sun stays low.',
+        'December solstice: the South Pole leans the full 23.4° toward the Sun. The Sun is overhead at the Tropic of Capricorn (23.4° S), Antarctica has 24-hour daylight, and the Arctic is in polar night. Earth is also nearly at its closest to the Sun, during northern winter: distance is not what makes the seasons.',
+        'The south’s lean toward the Sun shrinks as Earth heads for the March equinox. Northern days lengthen again and the noon Sun climbs; in the south, summer fades toward autumn.',
+      ],
     },
     pl: {
       docTitle: 'Fazy Księżyca',
@@ -681,6 +945,29 @@
       noteTrue: 'Prawdziwa skala: orbita Księżyca ma tu mniej niż piksel, więc droga Księżyca nakłada się na drogę Ziemi.',
       noteLoops: (x, l) => `Przy ×${x} droga Księżyca tworzy pętle. Dzieje się tak tylko dlatego, że odległość jest powiększona ponad ~${l}×. Prawdziwa droga nigdy nie tworzy pętli.`,
       noteWiggle: (x) => `Przy ×${x} droga Księżyca tylko lekko faluje i zawsze wygina się w stronę Słońca, tak jak prawdziwa.`,
+      seasons: ['Wiosna', 'Lato', 'Jesień', 'Zima'],
+      seasonSub: (south, lat, other) => `Półkula ${south ? 'południowa' : 'północna'}, ${lat} · ${south ? 'północna' : 'południowa'}: ${other.toLowerCase()}`,
+      keyNames: ['Równonoc marcowa', 'Przesilenie czerwcowe', 'Równonoc wrześniowa', 'Przesilenie grudniowe'],
+      sDate: (dom, m) => `${dom} ${MONTHS_PL_GEN[m]}`,
+      monthShort: (m) => MONTHS_PL_SHORT[m],
+      hm: (h, m) => `${h} h ${m} min`, polarDay: '24 h · dzień polarny', polarNight: '0 h · noc polarna',
+      below: 'pod horyzontem',
+      mkm: (v) => `${v} mln km`,
+      chartTitle: (lat) => `Długość dnia w ciągu roku: ${lat}`,
+      chartOther: (lat) => `${lat} (druga półkula)`,
+      beamNote: (alt, f) => `W południe Słońce jest ${alt}° nad horyzontem, więc ta sama wiązka światła pada na ${f}× większą powierzchnię niż przy Słońcu w zenicie. Każdy metr kwadratowy dostaje odpowiednio mniej energii.`,
+      beamOverhead: 'W południe Słońce stoi w zenicie: wiązka pada na najmniejszą możliwą powierzchnię, więc światło jest najsilniejsze.',
+      beamNone: 'Noc polarna: na tej szerokości Słońce w tym dniu nie wschodzi.',
+      seExplain: [
+        'Równonoc marcowa: Słońce stoi w zenicie nad równikiem. Oś Ziemi jest nachylona w bok względem Słońca – ani do niego, ani od niego – więc obie półkule dostają tyle samo światła, a dzień i noc trwają wszędzie około 12 godzin. Na północy zaczyna się wiosna, na południu jesień.',
+        'Ziemia wędruje dalej, ale jej oś wciąż wskazuje ten sam kierunek w przestrzeni, więc półkula północna coraz bardziej zwraca się ku Słońcu. Na północy Słońce w południe wznosi się coraz wyżej, a dni się wydłużają; na południu skracają się.',
+        'Przesilenie czerwcowe: biegun północny jest nachylony do Słońca o pełne 23,4°. Słońce stoi w zenicie nad zwrotnikiem Raka (23,4° N), za północnym kołem podbiegunowym w ogóle nie zachodzi, a Antarktyda pogrążona jest w nocy polarnej. Na północy to najdłuższy dzień w roku, na południu najkrótszy.',
+        'Oś wciąż wskazuje ten sam kierunek, ale gdy Ziemia okrąża Słońce, nachylenie północy ku Słońcu maleje. Dni na północy się skracają, a Słońce w południe jest coraz niżej; na południu dni się wydłużają. Mimo to na północy jest teraz najcieplej, bo ląd i morza dopiero zdążyły się nagrzać.',
+        'Równonoc wrześniowa: Słońce znów stoi w zenicie nad równikiem, a dzień i noc ponownie trwają wszędzie około 12 godzin. Na północy zaczyna się jesień, na południu wiosna.',
+        'Teraz to półkula południowa coraz bardziej zwraca się ku Słońcu. Nad południem Słońce wznosi się coraz wyżej, a dni się wydłużają, natomiast na północy dni się skracają, a Słońce w południe stoi nisko.',
+        'Przesilenie grudniowe: biegun południowy jest nachylony do Słońca o pełne 23,4°. Słońce stoi w zenicie nad zwrotnikiem Koziorożca (23,4° S), na Antarktydzie trwa dzień polarny, a w Arktyce noc polarna. Do tego Ziemia jest prawie najbliżej Słońca, i to podczas zimy na północy: to nie odległość tworzy pory roku.',
+        'Nachylenie południa ku Słońcu maleje, gdy Ziemia zbliża się do równonocy marcowej. Na północy dni znów się wydłużają, a Słońce w południe wznosi się wyżej; na południu lato przechodzi w jesień.',
+      ],
     },
   };
   const T = (key, ...args) => { const v = key in STR[lang] ? STR[lang][key] : STR.en[key]; return typeof v === 'function' ? v(...args) : v; };
@@ -1179,9 +1466,295 @@
   $('aToday').addEventListener('click', () => { setAdvPlaying(false); setAdvT(Date.now() / DAY_MS); });
   $('aSid').addEventListener('click', () => { setAdvPlaying(false); setAdvT(adv.t + SID); });
 
+  // =====================================================================
+  // Seasons view: Earth's tilted axis
+  // =====================================================================
+  const EPS = rad(23.44), SIN_EPS = Math.sin(EPS), COS_EPS = Math.cos(EPS);
+  const OCX = 390, OCY = 240, OS = 300, VIEW_E = rad(20), SIN_V = Math.sin(VIEW_E), COS_V = Math.cos(VIEW_E);
+  const SX = 165, SY = 135, SR = 95;               // side-view globe
+  const CX0 = 48, CX1 = 684, CY0 = 16, CY1 = 226;  // day-length chart plot area
+  const KEY_DATES = [[2, 20], [5, 21], [8, 22], [11, 21]];
+
+  const sea = { year: new Date().getFullYear(), t: Date.now() / DAY_MS, playing: state.playing, speed: 10, lat: 52, built: false, chartKey: '', keysKey: '', seg: -1 };
+
+  const sunLon = (t) => earthAng(t) - Math.PI;                       // Sun's ecliptic longitude, continuous
+  const declAt = (t) => Math.asin(SIN_EPS * Math.sin(sunLon(t)));    // Sun's declination (radians)
+  const distAU = (t) => { const M = rad(357.5291092 + 0.98560028 * (t - J2000)); return 1.00014 - 0.01671 * Math.cos(M) - 0.00014 * Math.cos(2 * M); };
+  const clampLat = (lat) => rad(Math.max(-89.99, Math.min(89.99, lat)));
+  // Sunset hour angle (radians) for the Sun's centre, ignoring refraction.
+  function sunHalfDay(lat, dec) {
+    const x = -Math.tan(clampLat(lat)) * Math.tan(dec);
+    return x <= -1 ? Math.PI : x >= 1 ? 0 : Math.acos(x);
+  }
+  const dayHours = (lat, dec) => (24 * sunHalfDay(lat, dec)) / Math.PI;
+  // Moment of the March equinox (k = 0), June solstice (1), September equinox (2) or December solstice (3).
+  function keyMoment(year, k) {
+    let t = localNoon(year, KEY_DATES[k][0], KEY_DATES[k][1]);
+    for (let i = 0; i < 5; i++) t -= wrapPi(sunLon(t) - (k * Math.PI) / 2) / (TAU / YEAR);
+    return t;
+  }
+  const yearLen = (y) => yearStart(y + 1) - yearStart(y);
+  const latTxt = (v) => (v === 0 ? '0°' : `${Math.abs(v)}° ${v > 0 ? 'N' : 'S'}`);
+  const attrs = (n, a) => { for (const [k, v] of Object.entries(a)) n.setAttribute(k, v); };
+  function fmtHM(hrs) {
+    let h = Math.floor(hrs), m = Math.round((hrs - h) * 60);
+    if (m === 60) { h++; m = 0; }
+    return T('hm', h, m);
+  }
+
+  // Orbit view projection. Ecliptic longitude 90° (where the North Pole leans) points left,
+  // and we look from 20° above the orbit plane. Earth at heliocentric longitude L:
+  const orbitXY = (L) => [OCX - OS * Math.sin(L), OCY - OS * SIN_V * Math.cos(L)];
+  const AXIS = [-SIN_EPS, -COS_EPS * COS_V];                 // screen direction of the North Pole (fixed)
+  const EQ_U0 = Math.atan2(SIN_V * SIN_EPS, COS_V);          // where the equator's visible half starts
+  function eqPath(r) {
+    const pts = [];
+    for (let i = 0; i <= 24; i++) {
+      const u = EQ_U0 + Math.PI / 2 + (i * Math.PI) / 24;
+      pts.push(`${f1(-r * COS_EPS * Math.sin(u))} ${f1(r * (-SIN_V * Math.cos(u) + SIN_EPS * COS_V * Math.sin(u)))}`);
+    }
+    return 'M' + pts.join(' L');
+  }
+  function makeEarth(parent, opacity) {
+    const g = el('g', opacity ? { opacity } : {}, parent);
+    const E = {
+      g,
+      base: el('circle', { fill: '#13284d', stroke: '#3a5a8a', 'stroke-width': 0.8 }, g),
+      lit: el('path', { fill: '#3d8fe0' }, g),
+      eq: el('path', { fill: 'none', stroke: '#cfe9ff', 'stroke-width': 1.2, opacity: 0.7 }, g),
+      axis: el('line', { stroke: '#e9ecf6', 'stroke-width': 2, 'stroke-linecap': 'round' }, g),
+      n: el('text', { fill: '#e9ecf6', 'font-size': 11, 'font-weight': 700, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g),
+    };
+    E.n.textContent = 'N';
+    return E;
+  }
+  function placeEarth(E, L) {
+    const [x, y] = orbitXY(L);
+    const depth = Math.cos(L);                                // +1 = far side of the orbit
+    const r = Math.round(32 * (1 - 0.12 * depth) * 10) / 10;
+    const alpha = Math.acos(depth * COS_V);                   // angle between the viewer and the Sun, seen from Earth
+    const psi = (Math.atan2(OCY - y, OCX - x) * 180) / Math.PI;
+    E.g.setAttribute('transform', `translate(${f1(x)} ${f1(y)})`);
+    E.base.setAttribute('r', r);
+    attrs(E.lit, { d: phasePath(0, 0, r, Math.PI - alpha), transform: `rotate(${f1(psi)})` });
+    E.eq.setAttribute('d', eqPath(r));
+    const a = 1.5 * r;
+    attrs(E.axis, { x1: f1(-AXIS[0] * a), y1: f1(-AXIS[1] * a), x2: f1(AXIS[0] * a), y2: f1(AXIS[1] * a) });
+    attrs(E.n, { x: f1(AXIS[0] * (a + 9)), y: f1(AXIS[1] * (a + 9)) });
+    return [x, y];
+  }
+
+  function buildSeasons() {
+    const r1 = rng(31), st = $('seStars');
+    for (let i = 0; i < 170; i++) {
+      el('circle', { cx: f1(r1() * 780), cy: f1(r1() * 480), r: f1(0.3 + r1() * 1.1), fill: '#fff', opacity: f1(0.15 + r1() * 0.6) }, st);
+    }
+    const r2 = rng(41), ss = $('seSideStars');
+    for (let i = 0; i < 40; i++) {
+      el('circle', { cx: f1(r2() * 300), cy: f1(r2() * 270), r: f1(0.3 + r2() * 0.8), fill: '#fff', opacity: f1(0.15 + r2() * 0.5) }, ss);
+    }
+    [60, 97, 135, 173, 210].forEach((y) => el('line', { x1: 8, y1: y, x2: 56, y2: y, 'marker-end': 'url(#seArr)' }, $('seRays')));
+
+    // Direction of travel, just inside the orbit
+    const ap = [];
+    for (let i = 0; i <= 12; i++) {
+      const L = rad(200 + i * 2.6);
+      ap.push(`${f1(OCX - 0.74 * OS * Math.sin(L))} ${f1(OCY - 0.74 * OS * SIN_V * Math.cos(L))}`);
+    }
+    $('seOrbitArrow').setAttribute('d', 'M' + ap.join(' L'));
+
+    // Faint Earths at the equinoxes and solstices: the axis points the same way at all four.
+    const kg = $('seKeys');
+    for (let k = 0; k < 4; k++) {
+      const [x, y] = placeEarth(makeEarth(kg, 0.38), earthAng(keyMoment(sea.year, k)));
+      const y1 = k === 2 ? y - 84 : y + (k === 0 ? 64 : 60);
+      el('text', { class: 'sekey', 'data-k': k, id: `seKeyName${k}`, x: f1(x), y: f1(y1), 'text-anchor': 'middle' }, kg);
+      el('text', { class: 'sekey d', 'data-k': k, id: `seKeyDate${k}`, x: f1(x), y: f1(y1 + 16), 'text-anchor': 'middle' }, kg);
+    }
+    sea.earth = makeEarth($('seEarth'));
+
+    // Side view: equator, tropics and polar circles, drawn with the axis upright (the group is rotated).
+    const cg = $('seChords');
+    [[0, '#cfe9ff', ''], [23.44, '#ffcf5c', '4 4'], [-23.44, '#ffcf5c', '4 4'], [66.56, '#5cc8ff', '4 4'], [-66.56, '#5cc8ff', '4 4']].forEach(([lat, c, dash]) => {
+      const p = rad(lat), hx = SR * Math.cos(p), y = -SR * Math.sin(p);
+      el('line', { x1: f1(-hx), y1: f1(y), x2: f1(hx), y2: f1(y), stroke: c, 'stroke-width': 1.2, 'stroke-dasharray': dash, opacity: lat ? 0.6 : 0.45 }, cg);
+    });
+    sea.built = true;
+  }
+
+  function localizeKeys() {
+    for (let k = 0; k < 4; k++) {
+      const dt = new Date(keyMoment(sea.year, k) * DAY_MS);
+      $(`seKeyName${k}`).textContent = T('keyNames')[k];
+      $(`seKeyDate${k}`).textContent = T('sDate', dt.getDate(), dt.getMonth());
+    }
+    sea.keysKey = `${lang}|${sea.year}`;
+  }
+
+  const chartX = (d, yl) => CX0 + (d / yl) * (CX1 - CX0);
+  const chartY = (h) => CY0 + ((24 - h) / 24) * (CY1 - CY0);
+  function buildChart() {
+    const g = $('seChartGrid'), ys = yearStart(sea.year), yl = yearLen(sea.year);
+    g.textContent = '';
+    [0, 6, 12, 18, 24].forEach((h) => {
+      const y = f1(chartY(h));
+      el('line', { x1: CX0, x2: CX1, y1: y, y2: y, stroke: h === 12 ? '#3a4468' : '#232b45', 'stroke-width': 1 }, g);
+      el('text', { x: CX0 - 8, y: f1(chartY(h) + 4), 'text-anchor': 'end', fill: '#8892b0', 'font-size': 12 }, g).textContent = `${h} h`;
+    });
+    for (let m = 0; m < 12; m++) {
+      const a = new Date(sea.year, m, 1).getTime() / DAY_MS - ys, b = new Date(sea.year, m + 1, 1).getTime() / DAY_MS - ys;
+      const x = f1(chartX(a, yl));
+      el('line', { x1: x, x2: x, y1: CY0, y2: CY1 + 6, stroke: '#232b45', 'stroke-width': 1 }, g);
+      el('text', { x: f1(chartX((a + b) / 2, yl)), y: CY1 + 24, 'text-anchor': 'middle', fill: '#8892b0', 'font-size': 12 }, g).textContent = T('monthShort', m);
+    }
+    const curve = (lat) => {
+      const pts = [];
+      for (let i = 0; i <= Math.ceil(yl); i++) {
+        const d = Math.min(i, yl);
+        pts.push(`${f1(chartX(d, yl))},${f1(chartY(dayHours(lat, declAt(ys + d))))}`);
+      }
+      return pts.join(' ');
+    };
+    $('seCurve').setAttribute('points', curve(sea.lat));
+    $('seCurve2').setAttribute('points', curve(-sea.lat));
+    $('seChartTitle').textContent = T('chartTitle', latTxt(sea.lat));
+    $('seLeg1').textContent = latTxt(sea.lat);
+    $('seLeg2').textContent = T('chartOther', latTxt(-sea.lat));
+    sea.chartKey = `${lang}|${sea.year}|${sea.lat}`;
+  }
+
+  function renderSea() {
+    if (!sea.built) buildSeasons();
+    if (sea.chartKey !== `${lang}|${sea.year}|${sea.lat}`) buildChart();
+    if (sea.keysKey !== `${lang}|${sea.year}`) localizeKeys();
+    const t = sea.t, lat = sea.lat, dec = declAt(t), decDeg = (dec * 180) / Math.PI;
+
+    // --- Orbit view ---
+    const [ex, ey] = placeEarth(sea.earth, earthAng(t));
+    setA('seSunLine', { x2: f1(ex), y2: f1(ey) });
+
+    // --- Season and position in the year ---
+    const lam = (norm(sunLon(t)) * 180) / Math.PI;           // 0 = March equinox, 90 = June solstice …
+    const kn = Math.round(lam / 90) % 4, near = Math.abs(lam - Math.round(lam / 90) * 90) < 3;
+    const seg = near ? 2 * kn : 2 * Math.floor(lam / 90) + 1;
+    if (seg !== sea.seg) {
+      sea.seg = seg;
+      document.querySelectorAll('.sekey').forEach((n) => n.classList.toggle('active', near && +n.dataset.k === kn));
+    }
+    const q = Math.floor(lam / 90) % 4, south = lat < 0, names = T('seasons');
+    const mine = south ? (q + 2) % 4 : q, other = south ? q : (q + 2) % 4;
+    $('seSeason').textContent = names[mine];
+    $('seSeasonSub').textContent = T('seasonSub', south, latTxt(lat), names[other]);
+    $('seExplain').textContent = T('seExplain')[seg];
+
+    // --- Side view: the axis leans toward the Sun by the declination ---
+    $('seGlobe').setAttribute('transform', `translate(${SX} ${SY}) rotate(${f1(-decDeg)})`);
+    const p = rad(lat), hx = SR * Math.cos(p), ly = -SR * Math.sin(p);
+    const split = Math.max(-hx, Math.min(hx, SR * Math.sin(p) * Math.tan(dec)));   // where the latitude circle crosses into night
+    setA('seLatDay', { x1: f1(-hx), y1: f1(ly), x2: f1(split), y2: f1(ly) });
+    setA('seLatNight', { x1: f1(split), y1: f1(ly), x2: f1(hx), y2: f1(ly) });
+    const tx = Math.sin(p) * 20, ty = -Math.cos(p) * 20;
+    setA('seNoonTan', { x1: f1(-hx - tx), y1: f1(ly - ty), x2: f1(-hx + tx), y2: f1(ly + ty) });
+    setA('seNoonDot', { cx: f1(-hx), cy: f1(ly) });
+
+    // --- Stats ---
+    const dt = new Date(t * DAY_MS), yr = dt.getFullYear(), mon = dt.getMonth(), dom = dt.getDate();
+    $('seDate').textContent = T('aDoy', dom, mon, yr);
+    $('seOver').textContent = `${nf(Math.abs(decDeg))}° ${decDeg >= 0 ? 'N' : 'S'}`;
+    const H0 = sunHalfDay(lat, dec), hrs = (24 * H0) / Math.PI;
+    $('seLen').textContent = hrs >= 23.99 ? T('polarDay') : hrs <= 0.01 ? T('polarNight') : fmtHM(hrs);
+    const alt = 90 - Math.abs(lat - decDeg);
+    $('seNoon').textContent = alt < 0 ? T('below') : `${Math.round(alt)}°`;
+    const phi = clampLat(lat), r = distAU(t);
+    const Q = (1361 / Math.PI / (r * r)) * (H0 * Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.sin(H0));
+    $('seInsol').textContent = `${Math.round(Math.max(0, Q))} W/m²`;
+    $('seDist').textContent = T('mkm', nf(r * 149.598));
+
+    // --- Beam: the same sunlight spread over more ground when the Sun is low ---
+    const BW = 34, GX = 150, GY = 140;
+    if (alt <= 0.3) {
+      $('seBeamG').style.display = 'none';
+      $('seBeamNote').textContent = T('beamNone');
+    } else {
+      $('seBeamG').style.display = '';
+      const a = rad(alt), foot = BW / Math.sin(a), ux = -Math.cos(a), uy = -Math.sin(a), len = 420;
+      const xl = GX - foot / 2, xr = GX + foot / 2;
+      $('seBeamPoly').setAttribute('points', `${f1(xl)},${GY} ${f1(xr)},${GY} ${f1(xr + ux * len)},${f1(GY + uy * len)} ${f1(xl + ux * len)},${f1(GY + uy * len)}`);
+      setA('seFoot', { x1: f1(xl), x2: f1(xr) });
+      const showArc = xl > 30;
+      $('seArc').style.display = $('seAltTxt').style.display = showArc ? '' : 'none';
+      if (showArc) {
+        $('seArc').setAttribute('d', `M${f1(xl - 26)} ${GY} A26 26 0 0 1 ${f1(xl - 26 * Math.cos(a))} ${f1(GY - 26 * Math.sin(a))}`);
+        setA('seAltTxt', { x: f1(xl - 42 * Math.cos(a / 2)), y: f1(GY - 42 * Math.sin(a / 2) + 4) });
+        $('seAltTxt').textContent = `${Math.round(alt)}°`;
+      }
+      $('seBeamNote').textContent = alt > 89.5 ? T('beamOverhead') : T('beamNote', Math.round(alt), nf(1 / Math.sin(a)));
+    }
+
+    // --- Chart marker and controls ---
+    const ys = yearStart(sea.year), yl = yearLen(sea.year), d = t - ys, cx = f1(chartX(d, yl));
+    setA('seNow', { x1: cx, x2: cx, y1: CY0, y2: CY1 });
+    setA('seNowDot', { cx, cy: f1(chartY(hrs)) });
+    const sl = $('seSlider');
+    sl.max = yl.toFixed(2);
+    sl.value = d.toFixed(2);
+    sl.setAttribute('aria-valuetext', T('aValue', dom, mon, names[mine]));
+    $('seDayLabel').textContent = T('aDayLabel', dom, mon, yr);
+    $('seLatLabel').textContent = latTxt(lat);
+    $('seLat').setAttribute('aria-valuetext', latTxt(lat));
+  }
+
+  // Time on this tab loops within one calendar year.
+  function setSeaT(t) {
+    const ys = yearStart(sea.year), yl = yearLen(sea.year);
+    sea.t = ys + ((((t - ys) % yl) + yl) % yl);
+    renderSea();
+  }
+  function setSeaPlaying(p) {
+    sea.playing = p;
+    const b = $('sePlay');
+    b.textContent = p ? T('pause') : T('play');
+    b.setAttribute('aria-label', p ? T('ariaPause') : T('ariaPlay'));
+  }
+
+  $('sePlay').addEventListener('click', () => setSeaPlaying(!sea.playing));
+  $('seSlider').addEventListener('input', (e) => { setSeaPlaying(false); setSeaT(yearStart(sea.year) + +e.target.value); });
+  $('seSpeed').addEventListener('change', (e) => { sea.speed = +e.target.value; });
+  $('seLat').addEventListener('input', (e) => { sea.lat = +e.target.value; renderSea(); });
+  for (let k = 0; k < 4; k++) {
+    $(`seJ${k}`).addEventListener('click', () => { setSeaPlaying(false); setSeaT(keyMoment(sea.year, k)); });
+  }
+  $('seToday').addEventListener('click', () => { setSeaPlaying(false); sea.year = new Date().getFullYear(); setSeaT(Date.now() / DAY_MS); });
+
+  let chartDrag = false;
+  function chartPick(e) {
+    const r = $('seChart').getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 700;
+    const yl = yearLen(sea.year);
+    const d = Math.max(0, Math.min(yl - 0.5, ((x - CX0) / (CX1 - CX0)) * yl));
+    setSeaPlaying(false);
+    setSeaT(localNoon(sea.year, 0, 1 + Math.floor(d)));
+  }
+  $('seChart').addEventListener('pointerdown', (e) => {
+    chartDrag = true;
+    try { $('seChart').setPointerCapture(e.pointerId); } catch (_) {}
+    chartPick(e);
+  });
+  $('seChart').addEventListener('pointermove', (e) => { if (chartDrag) chartPick(e); });
+  ['pointerup', 'pointercancel'].forEach((ev) => $('seChart').addEventListener(ev, () => { chartDrag = false; }));
+
   // ---------- Tabs ----------
   let activeTab = 'phases';
-  const TABS = ['phases', 'advanced'];
+  const TABS = ['phases', 'advanced', 'seasons'];
+  // The page header describes the Moon, except on the Seasons tab.
+  function setHeader() {
+    const s = activeTab === 'seasons', dict = lang === 'pl' ? STATIC_PL : STATIC_EN;
+    [['hTitle', s ? 'h1S' : 'h1'], ['hIntro', s ? 'introS' : 'intro']].forEach(([id, k]) => {
+      const n = $(id);
+      n.dataset.i18n = k;
+      n.textContent = dict[k];
+    });
+  }
   function selectTab(name, focus) {
     activeTab = name;
     TABS.forEach((n) => {
@@ -1192,9 +1765,12 @@
       $(`tab-${n}`).hidden = !on;
       if (on && focus) btn.focus();
     });
-    try { history.replaceState(null, '', name === 'advanced' ? '#advanced' : location.pathname + location.search); } catch (_) {}
+    try { history.replaceState(null, '', name !== 'phases' ? `#${name}` : location.pathname + location.search); } catch (_) {}
+    setHeader();
     if (name === 'advanced') {
       renderAdv();
+    } else if (name === 'seasons') {
+      renderSea();
     } else {
       render();
     }
@@ -1214,13 +1790,16 @@
   document.addEventListener('keydown', (e) => {
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'select' || tag === 'button' || e.target.getAttribute('role') === 'button' || tag === 'tr') return;
-    const isAdv = activeTab === 'advanced';
+    const tab = activeTab;
     if (e.key === ' ') {
       e.preventDefault();
-      isAdv ? setAdvPlaying(!adv.playing) : setPlaying(!state.playing);
+      if (tab === 'advanced') setAdvPlaying(!adv.playing);
+      else if (tab === 'seasons') setSeaPlaying(!sea.playing);
+      else setPlaying(!state.playing);
     } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       const step = e.key === 'ArrowRight' ? 1 : -1;
-      if (isAdv) { setAdvPlaying(false); setAdvT(adv.t + step); }
+      if (tab === 'advanced') { setAdvPlaying(false); setAdvT(adv.t + step); }
+      else if (tab === 'seasons') { setSeaPlaying(false); setSeaT(sea.t + step); }
       else { setPlaying(false); setDay(state.day + step); }
     }
   });
@@ -1235,6 +1814,8 @@
       } else if (activeTab === 'advanced' && adv.playing) {
         adv.t += dt * adv.speed;
         renderAdv();
+      } else if (activeTab === 'seasons' && sea.playing) {
+        setSeaT(sea.t + dt * sea.speed);
       }
     }
     last = ts;
@@ -1263,6 +1844,9 @@
     adv.month = -1;
     setPlaying(state.playing);
     setAdvPlaying(adv.playing);
+    setSeaPlaying(sea.playing);
+    setHeader();
+    if (activeTab === 'seasons') renderSea();
     $('viewTitle').textContent = T('viewTitle', state.south);
     render();
     setScale(adv.X);
@@ -1275,6 +1859,7 @@
   if (!initLang) initLang = (navigator.language || '').toLowerCase().startsWith('pl') ? 'pl' : 'en';
   applyLang(initLang);
   if (location.hash === '#advanced') selectTab('advanced');
+  else if (location.hash === '#seasons') selectTab('seasons');
   requestAnimationFrame(tick);
 })();
 </script>

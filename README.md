@@ -18,6 +18,14 @@ An interactive, single-page explanation of the lunar cycle: why the Moon has pha
 - A close-up showing why new Moon to new Moon takes 29.5 days (synodic month) while one turn against the stars takes only 27.3 days (sidereal month).
 - A Moon-distance slider from ×1 (true scale) to ×60, showing that the Moon's real path around the Sun never loops.
 
+### Seasons tab
+- Earth's orbit seen from slightly above: the axis is tilted 23.4° and points the same way all year, with faint Earths marking the equinoxes and solstices.
+- A side view of how sunlight meets Earth on the chosen date. The axis leans toward or away from the Sun, and the chosen latitude is split into its day and night parts.
+- The season in each hemisphere, plus day length, noon Sun height, average sunlight (W/m²), the latitude where the Sun is overhead, and the Earth–Sun distance.
+- Day length through the year for the chosen latitude and the opposite one. Click or drag on the chart to pick a date.
+- A beam diagram showing how a low Sun spreads the same sunlight over more ground.
+- Latitude slider, play/pause, and buttons that jump to the equinoxes and solstices of the current year.
+
 ### Languages
 English and Polish. Switch with the flags in the top-right corner. The choice is remembered.
 
