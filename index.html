@@ -2364,7 +2364,7 @@
   // Simulator ranges: miss distance B and half-sweep Z, in Sun radii (solar) or Moon radii (lunar).
   const EC = { solar: { B: 2.3, Z: 2.5 }, lunar: { B: 6.4, Z: 7 } };
   const EC_PRESETS = { solar: [[0, 360000], [0, 404000], [0.5, 384400]], lunar: [[0.12, 384400], [0.45, 384400], [0.72, 384400]] };
-  const ecl = { mode: 'solar', z: -1, off: 0, dist: 360000, sunAU: 1, gamma: 0, playing: state.playing, built: false, year: new Date().getFullYear(), chartKey: '', list: [], active: null };
+  const ecl = { mode: 'solar', z: -1, off: 0, dist: 360000, sunAU: 1, gamma: 0, side: 1, playing: state.playing, built: false, year: new Date().getFullYear(), chartKey: '', list: [], active: null };
 
   // Moon's ecliptic latitude (degrees) and distance (km): main terms of Meeus ch. 47.
   function lunarArgs(t) {
@@ -2483,7 +2483,7 @@
       const A = 0.0889, OX = 540;            // Sun's angular radius in the drawing; observer on Earth
       mr = 16; ex = 600; er = 60;
       const Do = mr / (k * A);
-      mx = OX - Do; my = CY - d * A * Do;
+      mx = OX - Do; my = CY - ecl.side * d * A * Do;
       const ax = mx + mr / A;                // tip of the umbra
       $('ecUmb').setAttribute('points', pts([mx, my - mr], [ax, my], [mx, my + mr]));
       $('ecAnt').setAttribute('points', pts([ax, my], [X1, my - A * (X1 - ax)], [X1, my + A * (X1 - ax)]));
@@ -2494,7 +2494,7 @@
     } else {
       ex = 300; er = 44; mr = 12;
       const Dd = (280 * ecl.dist) / 384400;
-      mx = ex + Dd; my = CY - d * mr;
+      mx = ex + Dd; my = CY - ecl.side * d * mr;
       const au = (er - ru * mr) / Dd, ap = (rp * mr - er) / Dd, ax = ex + er / au;
       $('ecUmb').setAttribute('points', pts([ex, CY - er], [ax, CY], [ex, CY + er]));
       $('ecAnt').setAttribute('points', '');
@@ -2516,7 +2516,7 @@
     // --- Seen from Earth (north up, so west is on the right: the Moon drifts east, from right to left) ---
     let now, atMax, cover, mag;
     if (solar) {
-      const S = 56, sx = 130 - z * S, sy = 130 - b * S, sr = f1(k * S);
+      const S = 56, sx = 130 - z * S, sy = 130 - ecl.side * b * S, sr = f1(k * S);
       setA('ecSMoon', { cx: f1(sx), cy: f1(sy), r: sr });
       setA('ecSMoonFaint', { cx: f1(sx), cy: f1(sy), r: sr });
       now = solarState(d, k); atMax = solarState(b, k);
@@ -2526,7 +2526,7 @@
       $('ecCoronaC').setAttribute('opacity', now === 'total' ? 1 : 0);
       $('ecSkyStars').setAttribute('opacity', now === 'total' ? 0.9 : 0);
     } else {
-      const S = 22, sx = f1(130 - z * S), sy = f1(130 - b * S);
+      const S = 22, sx = f1(130 - z * S), sy = f1(130 - ecl.side * b * S);
       setA('ecLMoon', { cx: sx, cy: sy });
       setA('ecLMoonClipC', { cx: sx, cy: sy });
       $('ecLMaria').setAttribute('transform', `translate(${sx} ${sy}) scale(.25) translate(-110 -110)`);
@@ -2688,6 +2688,7 @@
     ecl.dist = moonDist(e.t);
     ecl.sunAU = distAU(e.t);
     ecl.gamma = e.solar ? e.g : 0;
+    ecl.side = e.g < 0 ? -1 : 1;             // does the Moon pass north (above) or south (below) of the centre?
     let b;
     if (e.solar) {
       const k = kRatio();
@@ -2715,7 +2716,7 @@
     ecl.mode = mode;
     clearActive();
     const [off, dist] = EC_PRESETS[mode][0];
-    ecl.off = off; ecl.dist = dist; ecl.z = -1;
+    ecl.off = off; ecl.dist = dist; ecl.z = -1; ecl.side = 1;
     setEclPlaying(true);
     renderEcl();
   }
@@ -2725,7 +2726,7 @@
   [0, 1, 2].forEach((i) => $(`ecP${i}`).addEventListener('click', () => {
     clearActive();
     [ecl.off, ecl.dist] = EC_PRESETS[ecl.mode][i];
-    ecl.z = -1;
+    ecl.z = -1; ecl.side = 1;
     setEclPlaying(true);
     renderEcl();
   }));
