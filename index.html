@@ -2513,10 +2513,10 @@
     setA('ecEarthTxt', { x: ex, y: CY + er + 20 });
     $('ecYou').style.display = $('ecYouTxt').style.display = $('ecLegAnt').style.display = solar ? '' : 'none';
 
-    // --- Seen from Earth ---
+    // --- Seen from Earth (north up, so west is on the right: the Moon drifts east, from right to left) ---
     let now, atMax, cover, mag;
     if (solar) {
-      const S = 56, sx = 130 + z * S, sy = 130 - b * S, sr = f1(k * S);
+      const S = 56, sx = 130 - z * S, sy = 130 - b * S, sr = f1(k * S);
       setA('ecSMoon', { cx: f1(sx), cy: f1(sy), r: sr });
       setA('ecSMoonFaint', { cx: f1(sx), cy: f1(sy), r: sr });
       now = solarState(d, k); atMax = solarState(b, k);
@@ -2526,7 +2526,7 @@
       $('ecCoronaC').setAttribute('opacity', now === 'total' ? 1 : 0);
       $('ecSkyStars').setAttribute('opacity', now === 'total' ? 0.9 : 0);
     } else {
-      const S = 22, sx = f1(130 + z * S), sy = f1(130 - b * S);
+      const S = 22, sx = f1(130 - z * S), sy = f1(130 - b * S);
       setA('ecLMoon', { cx: sx, cy: sy });
       setA('ecLMoonClipC', { cx: sx, cy: sy });
       $('ecLMaria').setAttribute('transform', `translate(${sx} ${sy}) scale(.25) translate(-110 -110)`);
