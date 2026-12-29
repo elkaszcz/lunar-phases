@@ -2364,7 +2364,7 @@
   // Simulator ranges: miss distance B and half-sweep Z, in Sun radii (solar) or Moon radii (lunar).
   const EC = { solar: { B: 2.3, Z: 2.5 }, lunar: { B: 6.4, Z: 7 } };
   const EC_PRESETS = { solar: [[0, 360000], [0, 404000], [0.5, 384400]], lunar: [[0.12, 384400], [0.45, 384400], [0.72, 384400]] };
-  const ecl = { mode: 'solar', z: -1, off: 0, dist: 360000, sunAU: 1, playing: state.playing, built: false, year: new Date().getFullYear(), chartKey: '', list: [], active: null };
+  const ecl = { mode: 'solar', z: -1, off: 0, dist: 360000, sunAU: 1, gamma: 0, playing: state.playing, built: false, year: new Date().getFullYear(), chartKey: '', list: [], active: null };
 
   // Moon's ecliptic latitude (degrees) and distance (km): main terms of Meeus ch. 47.
   function lunarArgs(t) {
@@ -2433,7 +2433,10 @@
   }
 
   // Apparent sizes for the simulator.
-  const kRatio = () => (R_MOON / (ecl.dist - R_EARTH)) / (R_SUN / (ecl.sunAU * AU_KM));   // Moon ÷ Sun, seen from Earth's surface
+  // Moon ÷ Sun, seen from the place on Earth's surface closest to the shadow's centre. That place is a full Earth
+  // radius closer to the Moon when the shadow falls straight on (gamma 0), but no closer when it grazes the edge (±1).
+  const moonSunRatio = (dist, au, gamma) => (R_MOON / (dist - R_EARTH * Math.sqrt(Math.max(0, 1 - gamma * gamma)))) / (R_SUN / (au * AU_KM));
+  const kRatio = () => moonSunRatio(ecl.dist, ecl.sunAU, ecl.gamma);
   const shadowRadii = () => shadowRadiiAt(ecl.dist, ecl.sunAU);
   function shadowRadiiAt(dist, au) {   // Earth's umbra and penumbra radii at the Moon's distance, in Moon radii (with the usual 2% for the atmosphere)
     const s = dist / (au * AU_KM);
@@ -2684,6 +2687,7 @@
     ecl.mode = mode;
     ecl.dist = moonDist(e.t);
     ecl.sunAU = distAU(e.t);
+    ecl.gamma = e.solar ? e.g : 0;
     let b;
     if (e.solar) {
       const k = kRatio();
@@ -2700,7 +2704,7 @@
     renderEcl();
     try { $('tab-eclipses').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
   }
-  function clearActive() { ecl.active = null; ecl.sunAU = 1; markActive(); }
+  function clearActive() { ecl.active = null; ecl.sunAU = 1; ecl.gamma = 0; markActive(); }
   function setEclPlaying(p) {
     ecl.playing = p;
     const b = $('ecPlay');
@@ -2867,13 +2871,13 @@
     {
       const dist = moonDist(t), au = distAU(t), DEG = 180 / Math.PI;
       const sunR = (R_SUN / (au * AU_KM)) * DEG, par = Math.asin(R_EARTH / dist) * DEG;
-      const k = (R_MOON / (dist - R_EARTH)) / (R_SUN / (au * AU_KM));
       // Moon's offset from the Sun in Sun radii (x: west = right, y: north = up), for one observer.
       // Near a solar eclipse: the eclipse's own geometry (shadow axis at γ Earth radii, moving ~0.55 Earth radii
       // per hour), seen from the fixed place of greatest eclipse. Otherwise: the lower-precision elongation and
       // latitude, with the Moon's parallax (up to ~1°) taken off toward the Sun.
       let ox, oy, sep;
       const se = list.find((e) => e.solar && Math.abs(e.t - t) < 0.3);
+      const k = moonSunRatio(dist, au, se ? se.g : 0);
       if (se) {
         const along = (t - se.t) * 24 * 0.55, spot = Math.sign(se.g) * Math.min(Math.abs(se.g), 1);
         ox = (-along * par) / sunR; oy = ((se.g - spot) * par) / sunR;
